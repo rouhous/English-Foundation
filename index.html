@@ -2186,7 +2186,49 @@ function mejRecordMissionCompletion(profile){
  }catch(error){console.warn('[MEJ mission badges] Local badge state could not be saved.',error);return mejMissionBadgeState(profile)}
  return mejMissionBadgeState(profile);
 }
+const mejMissionSyncPending=new Map();
+const mejMissionSyncAttempted=new Set();
+function mejMissionSync(profile,completedToday=false){
+ const id=String(profile?.id||'').trim();
+ if(!id||window.__MEJ_ACCESS_ROLE!=='student')return Promise.resolve(null);
+ if(mejMissionSyncPending.has(id)){
+  const pending=mejMissionSyncPending.get(id);
+  return completedToday?pending.then(()=>mejMissionSync(profile,true)):pending;
+ }
+ if(!completedToday&&mejMissionSyncAttempted.has(id))return Promise.resolve(null);
+ const token=localStorage.getItem('MEJ_STUDENT_ACCESS_V1')||'';
+ if(!/^[a-f0-9]{64}$/.test(token))return Promise.resolve(null);
+ mejMissionSyncAttempted.add(id);
+ const local=mejMissionRead(profile);
+ const task=(async()=>{
+  try{
+   const response=await fetch('https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-progress',{
+    method:'POST',mode:'cors',cache:'no-store',credentials:'omit',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+    body:JSON.stringify({action:'record_daily_mission_completion',completedToday:completedToday===true,legacyDays:local.days}),
+    signal:AbortSignal.timeout(12000)
+   });
+   const result=await response.json();
+   if(!response.ok||result?.ok!==true||!Array.isArray(result.completionDays))throw Error('MISSION_SYNC_UNAVAILABLE');
+   const days=[...new Set([...local.days,...result.completionDays.filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x))])].sort();
+   const tiers=['bronze','silver','gold','diamond'],serverTier=tiers.indexOf(result.missionBadgeTier);
+   const best=Math.max(local.bestStreak,Number.isSafeInteger(result.missionBestStreak)?result.missionBestStreak:0);
+   try{localStorage.setItem(local.key,JSON.stringify({version:1,days,bestStreak:best,
+     highestTier:Math.max(local.highestTier,serverTier),updatedAt:new Date().toISOString()}));}catch(_){}
+   if(active()?.id===id){
+    const current=document.querySelector('#mejDailyReview .mej-mission-badge-area');
+    if(current){const holder=document.createElement('div');holder.innerHTML=mejMissionBadgeMarkup(profile);if(holder.firstElementChild)current.replaceWith(holder.firstElementChild);}
+   }
+   return result;
+  }catch(_){mejMissionSyncAttempted.delete(id);return null}
+  finally{mejMissionSyncPending.delete(id)}
+ })();
+ mejMissionSyncPending.set(id,task);
+ return task;
+}
+window.MEJSyncMissionBadges=function(){return mejMissionSync(active(),false)};
 function mejMissionBadgeMarkup(profile){
+ mejMissionSync(profile,false);
  const state=mejMissionBadgeState(profile),tier=state.tier,next=state.next;
  const tierClass=tier?'tier-'+tier.key:'tier-locked';
  const title=tier?'أعلى شارة مكتسبة: '+tier.label:'شارة المراجعة الأولى';
@@ -2328,7 +2370,7 @@ function skipQuestion(){if(answerLock||!activeSession)return;answerLock=true;act
 function nextQuestion(){if(!activeSession)return;activeSession.index++;mejSaveDiagnostic();displayQuestion()}
 function stopQuiz(){if(activeSession?.kind==='diagnostic'){if(!answerLock)mejSaveDiagnostic();activeSession=null;route('diagnostic');return}const target=activeSession?.origin||mejQuizOrigin||'levels';activeSession=null;route(target)}
 function endSession(){let s=activeSession;if(!s)return;const returnTarget=s.origin==='journey'?'journey':s.origin==='skills'?'skills':'levels';const p=active();const pc=pct(s.score,s.ids.length);
-if(s.kind==='practice'&&['spaced-review','daily-mission-fallback'].includes(s.skillType)&&s.responses.length===s.ids.length&&s.responses.every(r=>r&&r.skipped!==true)){const before=mejMissionBadgeState(p).tierIndex;const after=mejRecordMissionCompletion(p);if(after.tierIndex>before&&after.tier)toast('🏅 شارة مهام جديدة: '+after.tier.label+'! 🎉');}
+if(s.kind==='practice'&&['spaced-review','daily-mission-fallback'].includes(s.skillType)&&s.responses.length===s.ids.length&&s.responses.every(r=>r&&r.skipped!==true)){const before=mejMissionBadgeState(p).tierIndex;const after=mejRecordMissionCompletion(p);mejMissionSync(p,true);if(after.tierIndex>before&&after.tier)toast('🏅 شارة مهام جديدة: '+after.tier.label+'! 🎉');}
 if(s.kind==='diagnostic'){
   // approximate placement, never claims standardized grade or CEFR test.
   const bounds=[[95,12],[90,11],[83,10],[76,9],[70,8],[63,7],[57,6],[51,5],[45,4],[38,3],[30,2]];

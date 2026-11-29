@@ -6,7 +6,7 @@ const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{sta
 const hex=(v:string)=>/^[a-f0-9]{64}$/.test(v);
 async function digest(s:string){const x=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(x),b=>b.toString(16).padStart(2,'0')).join('')}
 function missionStats(rawDays,now=Date.now()){
- const days=[...new Set((Array.isArray(rawDays)?rawDays:[]).filter((x:any)=>typeof x==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].sort();
+ const days=[...new Set((Array.isArray(rawDays)?rawDays:[]).filter((x:any)=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
  const set=new Set(days),offset=4*60*60*1000;
  const omanToday=new Date(now+offset).toISOString().slice(0,10);
  const shift=(day:string,n:number)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);

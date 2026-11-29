@@ -418,7 +418,17 @@ if (embedded) {
   document.body.dataset.embedded = '';
   const journey = get('market-journey');
   journey.hidden = false;
-  // The Home control is a top-level link so iOS Safari does not depend on iframe message handling.
+  // Home: the link's own target (the same document as the top page) only changes the hash, which does nothing.
+  // So ask the Journey page to switch itself, and if it has not replaced this frame shortly after, reload the top page.
+  journey.addEventListener('click',event => {
+    if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    try { parent.postMessage({type:'mej-souq:journey'},location.origin); } catch {}
+    setTimeout(() => {
+      try { top.location.href = new URL('../../?home=' + Date.now() + '#journey',location.href).href; }
+      catch { location.href = new URL('../../?home=' + Date.now() + '#journey',location.href).href; }
+    },450);
+  });
 }
 if (embedded) window.addEventListener('message',event => {
   if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'mej-souq:access') return;

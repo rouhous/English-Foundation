@@ -177,11 +177,8 @@ function installExamLink(){
  async function openExams(event){
   const button=event.currentTarget;
   if(active()?.id!==profile.id)return;
-  const hub=button.dataset.mejExamsHub==='true';
-  const url=new URL(hub?'../My-Exams/':'../My-Exams/grade-skills.html',location.href);
-  url.searchParams.set(hub?'only':'grade',String(grade));
-  const track=profile.examTrack;
-  if(!hub&&grade>=11&&['core','elective'].includes(track))url.searchParams.set('track',track);
+  const url=new URL('../My-Exams/',location.href);
+  url.searchParams.set('only',String(grade));
   const token=mejCreds()[profile.id]?.MEJ_STUDENT_ACCESS_V1;
   if(!token){
    sessionStorage.removeItem(examSessionKey);
@@ -196,8 +193,7 @@ function installExamLink(){
    const result=await response.json();
    if(active()?.id!==profile.id)return;
    if(!response.ok||!result.ok)throw Error(result.error||'UNAVAILABLE');
-   url.searchParams.set(hub?'only':'grade',String(result.grade));
-   if(result.grade!==grade)url.searchParams.delete('track');
+   url.searchParams.set('only',String(result.grade));
    sessionStorage.setItem(examSessionKey,JSON.stringify({grade:result.grade,token:result.token,expiresAt:result.expiresAt}));
    location.assign(url.href);
   }catch(error){
@@ -212,15 +208,6 @@ function installExamLink(){
  button.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:46px;margin:10px 0 2px;padding:10px 14px;border:1px solid #a8751e;border-radius:14px;background:linear-gradient(180deg,#ffe493,#e5b650);color:#302008;font:700 1rem/1.4 system-ui,sans-serif;text-align:center;cursor:pointer';
  button.addEventListener('click',openExams);
  links.after(button);
- const hubButton=document.createElement('button');
- hubButton.type='button';
- hubButton.dataset.mejExamsLink='true';
- hubButton.dataset.mejExamsHub='true';
- hubButton.textContent='📝 اختبارات صفي في My Exams';
- hubButton.dir='rtl';
- hubButton.style.cssText='display:block;box-sizing:border-box;width:100%;min-height:46px;margin:2px 0;padding:10px 14px;border:1px solid #1e5aa8;border-radius:14px;background:linear-gradient(180deg,#dcebff,#a9c9f2);color:#10294d;font:700 1rem/1.4 system-ui,sans-serif;text-align:center;cursor:pointer';
- hubButton.addEventListener('click',openExams);
- button.after(hubButton);
 }
 home=function(){
  if(startRequired())return;

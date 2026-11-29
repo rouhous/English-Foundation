@@ -34,11 +34,11 @@ async function student(req:Request){
  if(!Array.isArray(active)||active.length!==1)throw Error('LICENSE_INACTIVE');
  return {link:links[0],accessHash};
 }
-function missionStats(rawDays,now=Date.now()){
- const days=[...new Set((Array.isArray(rawDays)?rawDays:[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
+function missionStats(rawDays: unknown,now=Date.now()){
+ const days=[...new Set((Array.isArray(rawDays)?rawDays:[]).filter((x: unknown)=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
  const set=new Set(days),offset=4*60*60*1000;
  const omanToday=new Date(now+offset).toISOString().slice(0,10);
- const shift=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+ const shift=(day: string,n: number)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
  let best=0,run=0,previous=null;
  for(const day of days){const stamp=Date.parse(day+'T00:00:00Z');run=previous!==null&&stamp-previous===86400000?run+1:1;if(run>best)best=run;previous=stamp;}
  let cursor=set.has(omanToday)?omanToday:shift(omanToday,-1),current=0;

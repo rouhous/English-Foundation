@@ -39,7 +39,17 @@
     payload.entries.forEach(item=>{
       const li=element('li','mej-ranking-student'+(item.isMe?' mej-ranking-self':''));
       li.appendChild(element('span','mej-ranking-rank',String(item.rank)));
-      li.appendChild(element('span','mej-ranking-name',item.name+(item.isMe?' • أنت':'')));
+      const name=element('span','mej-ranking-name',item.name+(item.isMe?' • أنت':''));
+      const tiers={bronze:{label:'برونزية',symbol:'🥉',days:3},silver:{label:'فضية',symbol:'🥈',days:7},gold:{label:'ذهبية',symbol:'🥇',days:10},diamond:{label:'ماسية',symbol:'💎',days:14}};
+      const mission=tiers[item.missionBadgeTier];
+      if(mission){
+        const badge=element('span','mej-ranking-mission-badge tier-'+item.missionBadgeTier,mission.symbol+' '+mission.label);
+        const best=Number.isInteger(item.missionBestStreak)&&item.missionBestStreak>=0?item.missionBestStreak:mission.days;
+        badge.title='شارة مهام المراجعة — أفضل سلسلة: '+best+' أيام';
+        badge.setAttribute('aria-label',badge.title);
+        name.appendChild(badge);
+      }
+      li.appendChild(name);
       li.appendChild(element('strong','mej-ranking-stars',String(item.stars)+' ⭐'));
       list.appendChild(li);
     });

@@ -36,7 +36,7 @@ async function student(req:Request){
 }
 
 function missionStats(rawDays,now=Date.now()){
- const days=[...new Set((Array.isArray(rawDays)?rawDays:[]).filter(x=>typeof x==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x)))].sort();
+ const days=[...new Set((Array.isArray(rawDays)?rawDays:[]).filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
  const set=new Set(days),offset=4*60*60*1000;
  const omanToday=new Date(now+offset).toISOString().slice(0,10);
  const shift=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
@@ -230,7 +230,7 @@ Deno.serve(async req=>{
    const omanToday=new Date(Date.now()+4*60*60*1000).toISOString().slice(0,10);
    const validDays=[];
    for(const day of legacy){
-    if(typeof day!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(day))return response(400,{ok:false,error:'INVALID_MISSION_DAY'});
+    if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return response(400,{ok:false,error:'INVALID_MISSION_DAY'});
     const stamp=Date.parse(day+'T00:00:00Z');
     if(!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==day||day>omanToday)
       return response(400,{ok:false,error:'INVALID_MISSION_DAY'});

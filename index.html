@@ -1638,7 +1638,7 @@ function mejEnsureSkillLegacyFloor(p){
  p.stageSkillLegacyBaselineV1=baseline;
 }
 function stageStars(g,p=active()){
- if(Number(g)===0)return mejLegacyRawStageStars(0,p);
+ if(Number(g)===0)return Math.min(MEJ_STAGE_TARGET,Math.max(0,mejLegacyRawStageStars(0,p)));
  mejEnsureSkillLegacyFloor(p);
  const current=mejSkillBarsSum(g,p);
  const floor=Math.max(0,Math.min(50,Number(p.stageSkillLegacyFloorV1?.[g])||0));
@@ -1852,7 +1852,7 @@ function openJourneySettings(){
  <div id="mej-student-recovery-value" role="status" aria-live="polite" style="margin:8px 0;font-weight:800;letter-spacing:1px">••••••</div>
  <div class="actions"><button type="button" class="btn light" onclick="window.eeRevealCurrentCode&&window.eeRevealCurrentCode()">👁️ إظهار الرمز</button>
  <button type="button" class="btn light" onclick="window.eeCopyCurrentCode&&window.eeCopyCurrentCode()">📋 نسخ الرمز</button>
- <button type="button" class="btn light" onclick="document.getElementById('ee-recovery-dialog')?.classList.add('open')">🔐 إعداد الاسترجاع</button></div></div>
+ <button type="button" class="btn light" onclick="window.eeOpenRecoveryDialog&&window.eeOpenRecoveryDialog()">🔐 إعداد الاسترجاع</button></div></div>
  <div class="card" style="margin:12px 0;padding:14px"><h3>📡 الاتصال وتقارير المعلم</h3>
  <div class="notice blue" id="journeySettingsStatus">${esc(mejSimpleConnectionStatus(p.syncStatus))}</div>
  <div class="actions"><button class="btn light" onclick="settingsCheckConnection()">🔎 فحص الاتصال</button></div></div></div>`;
@@ -1878,7 +1878,7 @@ function copyJourneyDiagnostics(){const p=active();const info=[
  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(info).then(()=>toast('تم نسخ تفاصيل التشخيص'),()=>toast('تعذر النسخ: قد يحتاج المتصفح إلى HTTPS'));}
  else{const a=document.createElement('textarea');a.value=info;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('تم نسخ تفاصيل التشخيص')}catch(e){toast('النسخ غير متاح')}a.remove()}
 }
-function openProfile(isNew=false){let p=active();let item=isNew?{name:'',grade:'',school:'',className:'',teacherCode:''}:p;const modal=document.createElement('div');modal.className='journey-modal';modal.id='journeyModal';modal.innerHTML=`<div class="journey-modal-inner" role="dialog" aria-modal="true" aria-label="بيانات الطالب"><div class="journey-topline"><h2>👤 ${isNew?'مستخدم جديد':'تعديل بيانات الطالب'}</h2><button class="btn light small" onclick="closeProfile()">✕</button></div><div class="grid"><div class="field"><label>اسم الطالب</label><input id="studentName" maxlength="70" value="${esc(item.name)}" placeholder="الاسم الكامل"></div><div class="field"><label>الصف</label><select id="studentGrade"><option value="">اختر الصف</option>${Array.from({length:12},(_,i)=>i+1).map(g=>`<option value="${g}" ${String(item.grade)===String(g)?'selected':''}>الصف ${g}</option>`).join('')}<option value="other" ${item.grade==='other'?'selected':''}>تأسيس / مرحلة أخرى</option></select></div><div class="field"><label>المدرسة</label><input id="studentSchool" maxlength="100" value="${esc(window.__MEJ_ACCESS_ROLE==='student'?(localStorage.getItem('MEJ_VERIFIED_SCHOOL_NAME_V1')||item.school||''):(item.school||''))}" placeholder="سيحدد تلقائيا عند ارتباط الطالب بالمعلم"></div><div class="field"><label>القسم (اختياري) • Class section</label><input id="studentSection" type="number" min="1" max="999" step="1" inputmode="numeric" maxlength="3" value="${esc((String(item.className||'').match(/^[0-9]{1,2}_([1-9][0-9]{0,2})$/)||[])[1]||(String(item.className||'').match(/^([1-9][0-9]{0,2})$/)&&String(item.className)!==String(item.grade)?String(item.className):''))}" placeholder="مثال: 1 أو 2 — اتركه فارغًا بدون قسم"><small>مثال: الصف 12 والقسم 1 ⟵ 12_1. القسم غير إلزامي.</small></div><div class="field"><label>رمز المعلم (اختياري)</label><input id="teacherCode" maxlength="6" pattern="[0-9٠-٩]{6}" inputmode="numeric" type="text" placeholder="6 أرقام، اختياري للتفعيل الكامل" autocomplete="off" value="${esc(item.teacherCode||'')}"></div></div><div class="actions"><button class="btn mint" onclick="saveProfileModal(${isNew})">💾 حفظ</button><button class="btn light" onclick="closeProfile()">إلغاء</button></div><button id="ee-recovery-entry" type="button" onclick="document.getElementById('ee-recovery-dialog').classList.add('open')" aria-label="حفظ واسترجاع التقدم">🔐 حفظ واسترجاع التقدم</button></div>`;modal.addEventListener('click',e=>{if(e.target===modal)closeProfile()});document.body.appendChild(modal);
+function openProfile(isNew=false){let p=active();let item=isNew?{name:'',grade:'',school:'',className:'',teacherCode:''}:p;const modal=document.createElement('div');modal.className='journey-modal';modal.id='journeyModal';modal.innerHTML=`<div class="journey-modal-inner" role="dialog" aria-modal="true" aria-label="بيانات الطالب"><div class="journey-topline"><h2>👤 ${isNew?'مستخدم جديد':'تعديل بيانات الطالب'}</h2><button class="btn light small" onclick="closeProfile()">✕</button></div><div class="grid"><div class="field"><label>اسم الطالب</label><input id="studentName" maxlength="70" value="${esc(item.name)}" placeholder="الاسم الكامل"></div><div class="field"><label>الصف</label><select id="studentGrade"><option value="">اختر الصف</option>${Array.from({length:12},(_,i)=>i+1).map(g=>`<option value="${g}" ${String(item.grade)===String(g)?'selected':''}>الصف ${g}</option>`).join('')}<option value="other" ${item.grade==='other'?'selected':''}>تأسيس / مرحلة أخرى</option></select></div><div class="field"><label>المدرسة</label><input id="studentSchool" maxlength="100" value="${esc(window.__MEJ_ACCESS_ROLE==='student'?(localStorage.getItem('MEJ_VERIFIED_SCHOOL_NAME_V1')||item.school||''):(item.school||''))}" placeholder="سيحدد تلقائيا عند ارتباط الطالب بالمعلم"></div><div class="field"><label>القسم (اختياري) • Class section</label><input id="studentSection" type="number" min="1" max="999" step="1" inputmode="numeric" maxlength="3" value="${esc((String(item.className||'').match(/^[0-9]{1,2}_([1-9][0-9]{0,2})$/)||[])[1]||(String(item.className||'').match(/^([1-9][0-9]{0,2})$/)&&String(item.className)!==String(item.grade)?String(item.className):''))}" placeholder="مثال: 1 أو 2 — اتركه فارغًا بدون قسم"><small>مثال: الصف 12 والقسم 1 ⟵ 12_1. القسم غير إلزامي.</small></div><div class="field"><label>رمز المعلم (اختياري)</label><input id="teacherCode" maxlength="6" pattern="[0-9٠-٩]{6}" inputmode="numeric" type="text" placeholder="6 أرقام، اختياري للتفعيل الكامل" autocomplete="off" value="${esc(item.teacherCode||'')}"></div></div><div class="actions"><button class="btn mint" onclick="saveProfileModal(${isNew})">💾 حفظ</button><button class="btn light" onclick="closeProfile()">إلغاء</button></div><button id="ee-recovery-entry" type="button" onclick="window.eeOpenRecoveryDialog&&window.eeOpenRecoveryDialog()" aria-label="حفظ واسترجاع التقدم">🔐 حفظ واسترجاع التقدم</button></div>`;modal.addEventListener('click',e=>{if(e.target===modal)closeProfile()});document.body.appendChild(modal);
 /* MEJ_VERIFIED_SCHOOL_PROFILE_20261106 */
 if(window.__MEJ_ACCESS_ROLE==='student'&&!isNew){
  const schoolInput=document.getElementById('studentSchool');
@@ -2322,7 +2322,7 @@ function gradeAnswer(response,node){if(answerLock||!activeSession)return;const q
   p.attempts++;let earnedStars=0;if(ok){p.right++;const priorCorrect=p.correct[q.id]||0;const previousBadges=islandBadges(q.g,p).filter(b=>b.earned).length;p.correct[q.id]=Math.min(2,priorCorrect+1);if(priorCorrect<2){p.stars++;earnedStars=1;const currentBadges=islandBadges(q.g,p).filter(b=>b.earned).length;if(currentBadges>previousBadges){const badge=JOURNEY_BADGES[currentBadges-1];toast('🏅 شارة جديدة: '+badge[1]+'! 🎉')}else toast(priorCorrect===0?'⭐ نجمة جديدة!':'🌟 نجمة إضافية — العنصر متقن!')}}else p.wrong[q.id]=(p.wrong[q.id]||0)+1;
   p.activity.push({day:mejOmanDayNow(),at:new Date().toISOString(),id:q.id,ok,earnedStars}); /* MEJ_WEEKLY_EARNED_STARS_20261120 */if(p.activity.length>3000)p.activity=p.activity.slice(-3000);p.completed[q.g]=p.completed[q.g]===true||achieved(q.g,p);persist();}
 if(node&&node.classList?.contains('choice'))node.classList.add(ok?'right':'wrong');document.querySelectorAll('.choice').forEach(e=>{e.disabled=true;if(normalize(e.dataset.answer)===normalize(q.answer))e.classList.add('right')});if(q.mode==='type'){let field=document.getElementById('typed');if(field)field.disabled=true;if(isWordBuilder(q))renderWordTiles();}
-document.getElementById('feedback').innerHTML=`<div class="${ok?'correct':'incorrect'}"><b>${ok?'أحسنت! إجابة صحيحة ✨':'حاول مجددًا في المرة القادمة 🌟'}</b><div>${ok?'':`الإجابة الصحيحة: <b dir="auto">${esc(q.answer)}</b>`}</div>${q.tip?`<small>${esc(q.tip)}</small>`:''}${!ok?mejGrammarCorrection(q):''}</div>`;document.getElementById('skipBtn').style.display='none';document.getElementById('nextBtn').style.display='inline-block';try{window.MEJCompanion?.react(ok)}catch(_){}if(activeSession?.kind==='diagnostic')mejSaveDiagnostic(activeSession.index+1);}
+document.getElementById('feedback').innerHTML=`<div class="${ok?'correct':'incorrect'}"><b>${ok?'أحسنت! إجابة صحيحة ✨':'حاول مجددًا في المرة القادمة 🌟'}</b><div>${ok?'':`الإجابة الصحيحة: <b dir="auto">${esc(q.answer)}</b>`}</div>${q.tip?`<small>${esc(q.tip)}</small>`:''}${!ok?mejGrammarCorrection(q):''}</div>`;document.getElementById('skipBtn').style.display='none';document.getElementById('nextBtn').style.display=ok?'none':'inline-block';try{window.MEJCompanion?.react(ok)}catch(_){}if(activeSession?.kind==='diagnostic')mejSaveDiagnostic(activeSession.index+1);if(ok){const answeredSession=activeSession;setTimeout(()=>{if(activeSession===answeredSession&&answerLock)nextQuestion()},1000);}}
 function skipQuestion(){if(answerLock||!activeSession)return;answerLock=true;activeSession.mistakes.push(shownId);activeSession.responses.push({grade:questionById[shownId].g,id:shownId,ok:false,skipped:true});if(activeSession.kind==='practice'&&activeSession.skillType!=='daily-mission-fallback'){const p=active(),q=questionById[shownId];p.attempts++;p.wrong[q.id]=(p.wrong[q.id]||0)+1;p.activity.push({day:mejOmanDayNow(),at:new Date().toISOString(),id:q.id,ok:false,skipped:true,earnedStars:0});if(p.activity.length>3000)p.activity=p.activity.slice(-3000);persist();}nextQuestion()}
 function nextQuestion(){if(!activeSession)return;activeSession.index++;mejSaveDiagnostic();displayQuestion()}
 function stopQuiz(){if(activeSession?.kind==='diagnostic'){if(!answerLock)mejSaveDiagnostic();activeSession=null;route('diagnostic');return}const target=activeSession?.origin||mejQuizOrigin||'levels';activeSession=null;route(target)}
@@ -2943,7 +2943,17 @@ const frame=document.getElementById('ee-recovery-frame');
  }
  let bridgeOrigin='';
  const trustedBridgeOrigin=origin=>/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(origin);
- frame.src=frame.dataset.stagingUrl+'&bridgeNonce='+bridgeNonce;
+ let bridgeRequested=false;
+window.eeOpenRecoveryDialog=function(){
+ const dialog=document.getElementById('ee-recovery-dialog');
+ if(!dialog)return;
+ dialog.classList.add('open');
+ if(!bridgeRequested){
+  bridgeRequested=true;
+  setStatus('جار الاتصال بالخادم…');
+  frame.src=frame.dataset.stagingUrl+'&bridgeNonce='+bridgeNonce;
+ }
+};
 const KEY='EE_V38_RECOVERY_SESSIONS';
 let sessions={};try{sessions=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(_){}
 let ready=false;let pending={};let seq=0;let activeChallenge=null;let saving=false;let timer;
@@ -2969,7 +2979,7 @@ window.addEventListener('message',function(event){
   if(!nested||event.source!==nested||!trustedBridgeOrigin(event.origin))return;
   const d=event.data||{};
   if(d.eeRecoveryBridge!==true||d.bridgeNonce!==bridgeNonce)return;
-  if(d.ready){bridgeOrigin=event.origin;ready=true;setStatus('✅ متصل بخادم STAGING — للاختبارات فقط');show();return;}
+  if(d.ready){bridgeOrigin=event.origin;ready=true;setStatus('✅ متصل بخادم الاسترجاع الآمن');show();return;}
  const item=pending[d.requestId];if(!item)return;
  delete pending[d.requestId];clearTimeout(item.timeout);
  d.error?item.reject(Error(d.error)):item.resolve(d.payload);
@@ -2980,7 +2990,7 @@ function rpc(action,payload){return new Promise((resolve,reject)=>{
  const timeout=setTimeout(()=>{delete pending[requestId];reject(Error('انتهت مهلة الاتصال بالخادم'))},45000);
  pending[requestId]={resolve,reject,timeout};
  const nested=actualBridgeWindow();
-  if(!nested||!bridgeOrigin){clearTimeout(timeout);delete pending[requestId];reject(Error('تعذر تأمين اتصال STAGING'));return;}
+  if(!nested||!bridgeOrigin){clearTimeout(timeout);delete pending[requestId];reject(Error('تعذر تأمين اتصال الاسترجاع'));return;}
   nested.postMessage({eeRecoveryRequest:true,bridgeNonce,requestId,action,payload},bridgeOrigin);
 })}
 function error(e){setStatus('⚠️ '+String(e&&e.message||e))}

@@ -16,6 +16,7 @@
    return;
   }
   const provider=(async function(){
+   if(typeof window.MEJSyncMissionBadges==='function')await window.MEJSyncMissionBadges();
    const token=localStorage.getItem('MEJ_STUDENT_ACCESS_V1')||'';
    if(!/^[a-f0-9]{64}$/.test(token))throw Error('STUDENT_LOGIN_REQUIRED');
    const response=await fetch('https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-class-ranking',{

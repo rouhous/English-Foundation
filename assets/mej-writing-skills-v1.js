@@ -38,7 +38,7 @@ const CH={
 {title:"Renewable electricity — fictional practice data",values:[["2021",8],["2022",12],["2023",18],["2024",25]],minimum:100,help:"Write a data summary: describe the overall trend, compare highest and lowest percentages, and finish with a short overview. Figures are invented for training."},
 {title:"Science fair visitors — fictional practice data",values:[["Monday",120],["Tuesday",150],["Wednesday",200],["Thursday",180]],minimum:100,help:"Write a data summary: identify the highest and lowest figures, compare the days and describe the change. Figures are invented for training."}
 ]};
-const css='#app:has(>#mej-skills-souq){width:100%;max-width:none;padding:0!important}#mej-skills-souq{display:block;width:100%;height:100dvh;border:0;background:#16372f}#mej-writing-practice{max-width:760px;margin:8px auto;padding:12px;border:2px solid #95d5ed;border-radius:16px;background:#ebf8ff;color:#164264;direction:rtl}#mej-writing-practice *{box-sizing:border-box}#mej-writing-practice h2{font-size:clamp(18px,4.5vw,24px)}#mej-writing-practice button{padding:10px;font:700 clamp(13px,3.4vw,16px) Tahoma,Arial;border-radius:9px;border:1px solid #82b4d0;background:#087ba9;color:#fff;cursor:pointer}#mej-writing-practice button:disabled{opacity:.35}#mej-writing-practice .grids{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}#mej-writing-practice .controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#mej-writing-practice .chips{display:flex;flex-wrap:wrap;gap:7px;direction:ltr}#mej-writing-practice .chips button{background:#fff;color:#174766;line-height:1.5}#mej-writing-practice .answer{background:white;border:2px dashed #a2c9db;border-radius:10px;padding:12px;min-height:65px;direction:ltr;text-align:left;font-size:clamp(16px,3.8vw,20px);line-height:1.7;white-space:pre-wrap;margin:9px 0}#mej-writing-practice textarea{width:100%;min-height:180px;font:500 16px/1.7 Arial;padding:12px;border:1px solid #9ec6df;border-radius:10px;direction:ltr}#mej-writing-practice .chart{background:white;border:1px solid #9dd2ec;border-radius:12px;padding:10px}#mej-writing-practice p{line-height:1.65}';
+const css='#app:has(>#mej-skills-souq){width:100%;max-width:none;padding:0!important}#mej-skills-souq{display:block;width:100%;height:100dvh;border:0;background:#16372f}#mej-writing-practice{max-width:760px;margin:8px auto;padding:12px;border:2px solid #95d5ed;border-radius:16px;background:#ebf8ff;color:#164264;direction:rtl}#mej-writing-practice *{box-sizing:border-box}#mej-writing-practice h2{font-size:clamp(18px,4.5vw,24px)}#mej-writing-practice button{padding:10px;font:700 clamp(13px,3.4vw,16px) Tahoma,Arial;border-radius:9px;border:1px solid #82b4d0;background:#087ba9;color:#fff;cursor:pointer}#mej-writing-practice button:disabled{opacity:.35}#mej-writing-practice .grids{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}#mej-writing-practice .controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#mej-writing-practice .chips{display:flex;flex-wrap:wrap;gap:7px;direction:ltr}#mej-writing-practice .chips button{background:#fff;color:#174766;line-height:1.5}#mej-writing-practice .answer{background:white;border:2px dashed #a2c9db;border-radius:10px;padding:12px;min-height:65px;direction:ltr;text-align:left;font-size:clamp(16px,3.8vw,20px);line-height:1.7;white-space:pre-wrap;margin:9px 0}#mej-writing-practice textarea{width:100%;min-height:180px;font:500 16px/1.7 Arial;padding:12px;border:1px solid #9ec6df;border-radius:10px;direction:ltr}#mej-writing-practice .chart{background:white;border:1px solid #9dd2ec;border-radius:12px;padding:10px}#mej-writing-practice p{line-height:1.65}#mej-writing-practice .writing-level-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}#mej-writing-practice .level-card{display:flex;flex-direction:column;gap:7px;align-items:stretch;background:#fff;border:1px solid #b8d8e8;border-radius:12px;padding:10px;min-width:0}#mej-writing-practice .level-card h3{margin:0;color:#15486a;text-align:center;font-size:16px}#mej-writing-practice .level-card p{margin:0;font-size:13px;text-align:center}#mej-writing-practice .level-card button{width:100%;min-height:38px}';
 const app=()=>document.getElementById('app');
 const E=(tag,t)=>{const node=document.createElement(tag);if(t!=null)node.textContent=t;return node};
 const shuffle=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
@@ -52,19 +52,26 @@ function surface(title){
 }
 let nativeSelect=null,previous={},grade=1,mode='words';
 function choose(){
- const box=surface('✍️ Writing — أنشطة الكتابة');if(!box)return;
- box.append(E('p','الصفوف 1–4: ترتيب كلمات. الصفوف 5–7: ترتيب كلمات وجمل. هذه تدريبات غير محتسبة في النجوم.'));
- const panel=E('div');panel.className='grids';
- for(let g=1;g<=7;g++){const b=E('button','الصف '+g);b.disabled=!permittedGrade(g);b.title=b.disabled?'المستوى غير مفتوح بعد':'';b.onclick=()=>practice(g);panel.append(b)}
- box.append(panel,E('h3','كتابة الصفوف 8–12'));
- const advanced=E('div');advanced.className='grids';
- const old=E('button','Writing 8–12');old.onclick=()=>{
-  if(nativeSelect){nativeSelect('Writing');const panel=app();for(const b of panel.querySelectorAll('button')){const match=(b.textContent||'').match(/الصف\s*(\d+)/);if(match&&+match[1]<8)b.remove()}}
- };
- const g8=E('button','📊 Charts — الصف 8');g8.disabled=!permittedGrade(8);g8.title=g8.disabled?'افتح المستوى الثامن أولًا':'';g8.onclick=()=>chart(8,0);
- const g10=E('button','📊 Charts — الصف 10');g10.disabled=!permittedGrade(10);g10.title=g10.disabled?'افتح المستوى العاشر أولًا':'';g10.onclick=()=>chart(10,0);
- old.disabled=![8,9,10,11,12].some(permittedGrade);
- advanced.append(old,g8,g10);box.append(advanced);
+ const box=surface('✍️ Writing — اختر المستوى');if(!box)return;
+ box.append(E('p','المستويات 1–4: ترتيب الكلمات. المستويات 5–7: بناء الجمل والفقرات. المستويات 8–12: استوديو الكتابة. المهام باللغة الإنجليزية والتعليمات بالعربية.'));
+ const panel=E('div');panel.className='grids writing-level-grid';
+ for(let g=1;g<=12;g++){
+  const card=E('div');card.className='level-card';
+  card.append(E('h3','المستوى '+g));
+  card.append(E('p',g<=4?'ترتيب الكلمات':g<=7?'الجمل والفقرات':'Writing Studio'));
+  const main=E('button',g<=4?'ترتيب الكلمات':g<=7?'ابدأ التدريب':'افتح الاستوديو');
+  main.disabled=!permittedGrade(g);main.title=main.disabled?'افتح المستوى أولًا':'';
+  main.onclick=()=>{if(g<=7)practice(g);else if(typeof window.writingStudio==='function')window.writingStudio(g)};
+  card.append(main);
+  const bankType=g<=5?'Writing Builder':'Writing';
+  const bankButton=E('button',g<=5?'أسئلة بناء الجملة':'أسئلة الكتابة القصيرة');
+  bankButton.disabled=!permittedGrade(g);
+  bankButton.onclick=()=>{if(typeof window.beginLevel==='function')window.beginLevel(g,bankType)};
+  card.append(bankButton);
+  if(g===8||g===10){const chartButton=E('button','📊 Charts');chartButton.disabled=!permittedGrade(g);chartButton.onclick=()=>chart(g,0);card.append(chartButton);}
+  panel.append(card);
+ }
+ box.append(panel);
 }
 function practice(g){
  if(!permittedGrade(g))return;

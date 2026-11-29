@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hidden Objects — رحلتي مع الإنجليزية</title>
+<style>
+:root{font:16px system-ui,"Segoe UI",sans-serif;color:#fff;background:#062c43}*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:linear-gradient(150deg,#0d6e8f,#04233d);overflow-x:hidden}
+.shell{max-width:1240px;margin:auto;padding:12px;display:grid;grid-template-rows:auto auto minmax(330px,1fr) auto;gap:10px;min-height:100dvh}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#033d5bb8;border:1px solid #66b9d7;border-radius:16px;padding:10px 14px}
+h1{font-size:clamp(21px,4vw,32px);margin:0}.status{font-size:15px;font-weight:800;display:flex;gap:9px;flex-wrap:wrap}.chip{padding:6px 10px;border-radius:99px;background:#0c6a83;border:1px solid #8cdbe4}
+.instruction{margin:0;background:#073d59bd;padding:10px 14px;border-radius:12px;line-height:1.7}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,240px);gap:10px;direction:ltr;min-height:360px}
+.scene{position:relative;aspect-ratio:1.65;min-height:330px;border:3px solid #b4d4bb;border-radius:18px;overflow:hidden;background:#8cb5ab center/cover;box-shadow:0 9px 30px #001e29aa;touch-action:manipulation}
+.scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#07262340,transparent 27%,#f0e7bd12);z-index:0}
+.scene.photo-active{display:flex;align-items:center;justify-content:center;background:#031c2f;border-color:#c7a45b;min-height:0}
+.photo-board{position:relative;width:100%;aspect-ratio:1599 / 900;background-size:100% 100%;background-position:center;background-repeat:no-repeat;flex:0 0 auto}
+.photo-target{position:absolute;transform:translate(-50%,-50%);height:max(36px,6%);width:max(36px,5%);border:0;border-radius:50%;background:transparent;cursor:pointer;opacity:1;z-index:2;padding:0;touch-action:manipulation}
+.photo-target:focus-visible{outline:3px solid #ffe880;outline-offset:2px;background:#ffd65f30}
+.photo-target.found{pointer-events:auto;cursor:default}
+.photo-target.found::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font:900 25px system-ui;color:white;background:#168665c7;border:2px solid #ccf3d7;border-radius:50%;text-shadow:0 1px 3px #002}
+.photo-board.show-hotspots .photo-target:not(.found){background:#e5c64255;border:2px solid #ffe667}
+.photo-found-check{position:absolute;z-index:3;display:grid;place-items:center;min-width:21px;height:21px;padding:0 3px;border:2px solid #e6ffda;border-radius:999px;background:#16865ddf;color:white;font:900 15px system-ui;box-shadow:0 1px 5px #0019;transform:translate(-50%,-50%);pointer-events:none;direction:ltr}
+@media(max-width:710px){.scene.photo-active{aspect-ratio:auto;min-height:215px}.photo-board{width:100%;height:auto}.photo-target{width:max(32px,6%);height:max(32px,7%)}}
+.spot{position:absolute;border:0;background:none;padding:0;width:clamp(31px,5.8vw,62px);height:clamp(31px,5.8vw,64px);transform:translate(-50%,-50%);cursor:pointer;filter:drop-shadow(1px 2px 2px #2c342887) saturate(.88);opacity:.93;mix-blend-mode:normal;border-radius:12px;transition:filter .15s,opacity .15s}
+.spot img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.scene.mode-picture .spot{opacity:.97;filter:drop-shadow(1px 1px 2px #3d3a2f77) saturate(.92)}
+.scene.mode-silhouette .spot{opacity:.89;filter:drop-shadow(1px 2px 2px #3c4b3660) saturate(.79)}
+.scene.mode-word .spot{opacity:.81;filter:drop-shadow(1px 1px 2px #4553355a) saturate(.68)}
+.timer-toggle{border:1px solid #a8dce4;background:#124a5b;color:#fff;font:750 13px system-ui;cursor:pointer}
+.timer-toggle:disabled{opacity:.6;cursor:default}
+.spot:focus-visible{outline:3px solid #ffe36d;outline-offset:2px}.spot:active{filter:brightness(1.5)}.spot.found{opacity:0;pointer-events:none}
+.words{direction:ltr;text-align:left;border:1px solid #7bb9d1;background:#082f4aef;border-radius:17px;padding:12px;max-height:100%;overflow:auto}
+.words h2{font-size:17px;margin:0 0 10px}.words ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.words li{font-size:clamp(14px,2vw,18px);padding:7px 10px;border-radius:9px;background:#12516a;font-weight:750}.words li.found{color:#89d9af;text-decoration:line-through;opacity:.72}
+.words li{display:flex;gap:9px;align-items:center;min-height:41px}
+.words li .guide-art{flex:0 0 35px;display:grid;place-items:center;width:35px;height:35px;background:#ecf3e5;border:1px solid #a9dbe1;border-radius:9px}
+.words li .guide-art .guide-emoji{font-size:25px;line-height:1}
+.words li .guide-art img{width:31px;height:31px;object-fit:contain}
+.words li.guide-silhouette .guide-art{background:#d9e0d9}
+.words li.guide-silhouette .guide-art img{filter:grayscale(1) brightness(0);opacity:.88}
+.words li.guide-silhouette .guide-art .guide-emoji{filter:grayscale(1) brightness(0);opacity:1}
+.words li.guide-word-only .guide-art{display:none}
+.words li.guide-word-only{min-height:35px}
+.words li.found .guide-art{opacity:.52}
+@media(max-width:710px){.words li{flex-direction:column;gap:2px}.words li .guide-art{width:28px;height:28px;flex-basis:28px}.words li .guide-art img{width:24px;height:24px}.words li .guide-art .guide-emoji{font-size:21px}}
+
+.foot{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#073c58b5;border:1px solid #78c5d8;border-radius:13px;padding:11px;min-height:50px}
+button.back{background:#e8c875;border:0;border-radius:12px;font:800 15px system-ui;padding:10px 15px;color:#173b4d;cursor:pointer}
+#notice{font-weight:800;color:#f4efbd;line-height:1.6;text-align:center}.end{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#07293cdd;padding:16px}.end-card{width:min(96%,420px);background:#f0fbfc;color:#173f59;border-radius:20px;border:4px solid #d6ad61;padding:23px;text-align:center;box-shadow:0 12px 35px #001f2788}.end-card h2{font-size:27px;color:#0b697c}.end-card strong{font-size:38px;color:#ad7a12}
+@media(max-width:710px){.shell{padding:7px;gap:7px}.play{grid-template-columns:1fr;grid-template-rows:minmax(280px,auto) auto}.scene{min-height:285px;aspect-ratio:1.15}.words{max-height:170px;padding:8px}.words ul{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.words li{font-size:11px;text-align:center;padding:5px 2px;overflow-wrap:anywhere}.words h2{font-size:13px}.spot{width:clamp(28px,8vw,46px);height:clamp(30px,9vw,49px)}}
+
+.precision-pending{position:absolute;inset:auto 3% 4%;background:#092c3de8;color:#ffe6ae;border:1px solid #f7d282;border-radius:13px;padding:13px 15px;text-align:center;font-weight:800;font-size:clamp(12px,2.8vw,16px);line-height:1.6}
+.precision-unavailable{min-height:230px;display:grid;place-items:center;text-align:center;padding:20px;line-height:1.75;color:#ffe2a3}
+.draft-guide{overflow:hidden}.draft-guide-image{display:block;width:35px;height:35px;background-repeat:no-repeat;background-color:#ecf5ee}
+
+/* MEJ_HIDDEN_MOBILE_PLAYABILITY_20261116 — maximize playable image, compact status. */
+@media(max-width:710px){
+ .shell{padding:5px;gap:5px;grid-template-rows:auto auto auto auto;min-height:0}
+ .head{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border-radius:11px}
+ .head h1{font-size:16px;line-height:1.15;margin:0}
+ .status{font-size:11px;gap:4px;align-items:center}
+ .chip{padding:4px 6px;font-size:11px;line-height:1.2}
+ .timer-toggle{font-size:10px;padding:4px 6px}
+ .instruction{font-size:11px;line-height:1.3;padding:5px 8px}
+ .play{gap:6px;grid-template-columns:1fr;grid-template-rows:auto auto;min-height:0}
+ .scene.photo-active{display:block;aspect-ratio:1599 / 900;min-height:0;height:auto;max-height:none}
+ .scene.photo-active .photo-board{position:relative;display:block;width:100%;height:auto;aspect-ratio:1599 / 900}
+ .words{max-height:164px;padding:6px}
+ .words h2{font-size:12px;margin-bottom:5px}
+ .words ul{gap:3px}
+ .words li{font-size:10px;line-height:1.08;min-height:43px;padding:3px 2px;gap:3px}
+ .foot{gap:5px;min-height:0;padding:6px}
+ #notice{font-size:11px;line-height:1.2}
+ button.back{font-size:12px;padding:7px 10px}
+}
+</style></head><body>
+<main class="shell">
+<header class="head"><h1>🔎 Hidden Objects</h1><div class="status"><span class="chip" id="stage">الجزيرة</span><span class="chip" id="found">0 / 10</span><span class="chip" id="mistakes">❤️❤️❤️</span><span class="chip" id="timer">⏱️ بدون مؤقت</span><span class="chip" id="bonus">⭐ 0/5</span><button type="button" class="chip timer-toggle" id="timerToggle">تحدّي الوقت (3 دقائق)</button></div></header>
+<p class="instruction" id="instruction">ابحث عن الأغراض الإنجليزية في المشهد. ثلاث نقرات خاطئة تنهي الجولة. كل غرضين صحيحين = ⭐ واحدة.</p>
+<div class="play"><div id="scene" class="scene" aria-label="مشهد البحث عن الأغراض" role="group"></div><aside class="words"><h2>Find these objects:</h2><ul id="words"></ul></aside></div>
+<footer class="foot"><span id="notice" role="status">اختر الغرض الذي يطابق كلمة في القائمة.</span><button class="back" id="back">↩ العودة إلى الرحلة</button></footer>
+</main>
+<script src="./assets.js"></script><script src="./photo-scenes.js"></script><script src="./precision-v3-client.js"></script><script src="./first-badge-practice.js"></script><script src="./practice-region-library-a.js"></script><script src="./practice-region-library-b.js"></script><script src="./practice-region-library-c.js"></script><script src="./museum-scene-practice-20261116.js"></script><script src="./airport-scene-practice-20261116.js"></script><script src="./generated-13-scene-practice-20261116.js"></script><script src="./practice-region-loader.js"></script>
+<script>
+(()=>{'use strict';
+const ART=window.MEJHiddenArt;const PHOTO=window.MEJRealPhotoScenes;const el=id=>document.getElementById(id);
+let session=null,completed=false,lastClick=0,lastTime=0,timerHandle=null,photoScene=null,lastPhotoMiss=null,practiceOnly=false,previewCandidate=null,reviewMessage="";
+let words=ART.words,images=ART.images;
+const GUIDE_EMOJI=['🍎','📚','✏️','🍌','🐚','🪢','🗝️','🍊','🧭','🏮','🍼','🗺️','🔔','🔭','🛶','👝'];
+// An independent symbol must match the *current word*; IDs can be rebound
+// to curriculum vocabulary, so the old fixed-index emojis were misleading.
+const GUIDE_ICONS={'water bottle':'🧴',
+apple:'🍎',book:'📖',pencil:'✏️',banana:'🍌',shell:'🐚',rope:'🪢',key:'🗝️',orange:'🍊',compass:'🧭',lantern:'🏮',bottle:'🍼',map:'🗺️',bell:'🔔',telescope:'🔭',oar:'🛶',pouch:'👝',
+pen:'🖊️',school:'🏫',teacher:'🧑‍🏫',student:'🎒',bag:'👜',backpack:'🎒',table:'🪑',chair:'🪑',desk:'🪑',door:'🚪',window:'🪟',clock:'🕰️',watch:'⌚',camera:'📷',phone:'📱',computer:'💻',laptop:'💻',tablet:'📱',keyboard:'⌨️',mouse:'🖱️',headphones:'🎧',
+ball:'⚽','football':'⚽','soccer ball':'⚽',basketball:'🏀',bike:'🚲',bicycle:'🚲',car:'🚗',bus:'🚌',train:'🚆',plane:'✈️',airplane:'✈️',boat:'⛵',ship:'🚢',dhow:'⛵',
+cat:'🐈',dog:'🐕',bird:'🐦',fish:'🐟',horse:'🐎',cow:'🐄',camel:'🐪',turtle:'🐢',butterfly:'🦋',bee:'🐝',
+sun:'☀️',moon:'🌙',star:'⭐',cloud:'☁️',tree:'🌳',flower:'🌼',leaf:'🍃',mountain:'⛰️',river:'🏞️',beach:'🏖️',island:'🏝️',sand:'🏜️',sea:'🌊',
+house:'🏠',home:'🏠',building:'🏢',hospital:'🏥',market:'🏬',shop:'🏪',castle:'🏰',fort:'🏰',bridge:'🌉',mosque:'🕌',library:'📚',
+orange:'🍊',pear:'🍐',grape:'🍇',grapes:'🍇',strawberry:'🍓',watermelon:'🍉',lemon:'🍋',carrot:'🥕',tomato:'🍅',potato:'🥔',bread:'🍞',egg:'🥚',milk:'🥛',water:'💧',juice:'🧃',rice:'🍚',cheese:'🧀',cake:'🎂',pizza:'🍕',
+spoon:'🥄',fork:'🍴',knife:'🍽️',plate:'🍽️',cup:'☕',mug:'☕',glass:'🥛',pot:'🍲',basket:'🧺',box:'📦',gift:'🎁',toy:'🧸','teddy bear':'🧸',doll:'🪆',
+hat:'🧢',cap:'🧢',shirt:'👕',shoe:'👞',shoes:'👞',socks:'🧦',dress:'👗',coat:'🧥',umbrella:'☂️',glasses:'👓',
+brush:'🖌️','toothbrush':'🪥',toothpaste:'🪥',soap:'🧼',towel:'🧻',bed:'🛏️',lamp:'💡',light:'💡',flag:'🚩',coin:'🪙',money:'💰',wallet:'👛',
+paper:'📄',newspaper:'📰',magazine:'📖',letter:'✉️',envelope:'✉️',picture:'🖼️',photo:'📷',painting:'🖼️',globe:'🌐',ruler:'📏',eraser:'🧽',scissors:'✂️',
+doctor:'🩺',nurse:'🧑‍⚕️',scientist:'🧑‍🔬',farmer:'🧑‍🌾',pilot:'🧑‍✈️',firefighter:'🧑‍🚒',chef:'🧑‍🍳',
+'trash can':'🗑️',bin:'🗑️',robot:'🤖',battery:'🔋',charger:'🔌',microphone:'🎤',radio:'📻',television:'📺',tv:'📺',remote:'📱',lantern:'🏮',bicycle:'🚲',dates:'🌴',dallah:'☕',oranges:'🍊',donkey:'🐴',bridge:'🌉',waterfall:'💦',barrel:'🛢️',net:'🥅',seagull:'🐦',lifebuoy:'🛟',chest:'🧰',apples:'🍎','ship model':'⛵',camera:'📷',rope:'🪢',compass:'🧭',binoculars:'🔭'
+,rug:'🧶',egg:'🥚',bird:'🐦',flower:'🌺',ruler:'📏',shoes:'👟',plant:'🪴',globe:'🌍',microscope:'🔬',pencil:'✏️',leaf:'🍃','test tube':'🧪',headphones:'🎧',microphone:'🎤',whistle:'📣',drum:'🥁',piano:'🎹',guitar:'🎸',speaker:'🔊',shell:'🐚',bottle:'🍼'};
+function visualCue(word,id){
+ const name=String(word||'').trim().toLowerCase().replace(/\s+/g,' ');
+ return GUIDE_ICONS[name]||(name===ART.words[id]?GUIDE_EMOJI[id]:null);
+}
+let guideMode='word';
+function guideFor(id){
+ if(guideMode==='word')return null;
+ const art=document.createElement('span');art.className='guide-art';
+ art.setAttribute('aria-hidden','true');
+ // Use the exact target artwork for the picture/outline cues: no unrelated emojis.
+ const img=document.createElement('img');
+ img.src=images[id];img.alt='';img.loading='lazy';
+ if(guideMode==='silhouette'){img.style.filter='brightness(0)';img.style.opacity='.9';}
+ img.onerror=()=>{img.remove();const cue=visualCue(words[id],id);if(cue){const fallback=document.createElement('span');fallback.className='guide-emoji';fallback.textContent=cue;if(guideMode==='silhouette')fallback.style.filter='brightness(0)';art.append(fallback)}};
+ art.append(img);return art;
+}
+
+// Never use a cropped fragment of the scene for a hint.
+const HINT_ALIASES={'bananas':'banana','apples':'apple','books':'book','pencils':'pencil','bottle':'water bottle','coffee pot':'dallah','bike':'bicycle','orange juice':'juice','teddy':'teddy bear'};
+function referenceImage(word){
+ const name=String(word||'').toLowerCase().trim().replace(/[-_]+/g,' ');
+ let bank=window.MEJ_APPROVED_IMAGES;
+ try{if(!bank&&parent&&parent!==window&&parent.location.origin===location.origin)bank=parent.MEJ_APPROVED_IMAGES}catch(e){}
+ for(const key of [name,HINT_ALIASES[name],String(word||'').trim().toLowerCase()]){
+  const value=bank?.[key];const items=Array.isArray(value)?value:[value];
+  const entry=items.find(v=>v&&typeof v.src==='string'&&(v.src.startsWith('data:image/')||v.src.startsWith('./assets/')||v.src.startsWith('../assets/')));
+  if(entry)return entry.src;
+ }
+ return null;
+}
+// Independent pictograms for the original G1–G4 target set (never scene crops).
+const EXTRA_CUES={
+'balloon':'🎈','beach ball':'🏐','beach chair':'🪑','bench':'🪑','blue bird':'🐦','blue mug':'☕','bucket':'🪣','carved door':'🚪',
+'clay pot':'🏺','coffee cup':'☕','coffee pot':'🫖','cone':'🚧','cookies':'🍪','cooking pot':'🍲','cooler':'🧊',
+'crab':'🦀','cushion':'🛋️','desk lamp':'💡','dhow model':'⛵','duck':'🦆','elephant':'🐘','faucet':'🚰','flip-flops':'🩴',
+'flower vase':'💐','fort painting':'🏰','fridge':'🧊','frisbee':'🥏','fruit basket':'🧺','fruit bowl':'🍎','giraffe':'🦒',
+'glove':'🧤','goat':'🐐','hanger':'🪝','historical photo':'🖼️','hose':'🚿','juice glass':'🧃','jump rope':'➰',
+'kettle':'🫖','khanjar':'🗡️','kite':'🪁','lifeguard tower':'🏖️','lion':'🦁','lunchbox':'🍱','menu':'📖',
+'monkey':'🐒','notebook':'📓','orange juice':'🧃','paint jars':'🎨','paintbrush':'🖌️','palette':'🎨','parrot':'🦜',
+'pencil cup':'✏️','pencil holder':'✏️','pig':'🐖','pineapple':'🍍','pink mug':'☕','pink pencil case':'🖍️',
+'puzzle':'🧩','rabbit':'🐇','red backpack':'🎒','rooster':'🐓','sandcastle':'🏰','scale':'⚖️','seashell':'🐚',
+'sheep':'🐑','ship painting':'⛵','shovel':'🛠️','slippers':'🩴','snorkel mask':'🥽','sports shoe':'👟',
+'starfish':'⭐','stopwatch':'⏱️','sunflower':'🌻','sunglasses':'🕶️','tennis racket':'🎾','ticket':'🎟️',
+'tomatoes':'🍅','toy car':'🚗','toy train':'🚂','tractor':'🚜','trophy':'🏆','vegetable basket':'🥕',
+'volleyball':'🏐','wagon':'🛒','water bottle':'🧴','watering can':'🚿','watering hose':'🚿','wheelbarrow':'🛒',
+'woven basket':'🧺','bananas':'🍌','apples':'🍎','books':'📚','pencils':'✏️','carrots':'🥕','flowers':'🌺','plates':'🍽️','spoons':'🥄'
+};
+function draftCue(id){
+ if(guideMode==='word')return null;
+ const shell=document.createElement('span');shell.className='guide-art independent-guide';shell.setAttribute('aria-hidden','true');
+ const name=String(words[id]||'').toLowerCase().trim(),symbol=EXTRA_CUES[name]||visualCue(words[id],id);
+ // Some approved vocabulary scenes illustrate an action/person rather than the actual object.
+ // For these exact pictured objects, prefer an accurate independent symbol.
+ const src=(name==='football'||name==='water bottle')?null:referenceImage(words[id]);
+ const addSymbol=()=>{if(symbol){const span=document.createElement('span');span.className='guide-emoji';span.textContent=symbol;shell.append(span)}else{const span=document.createElement('span');span.className='guide-emoji';span.textContent='❔';shell.append(span)}};
+ if(src){const img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.onerror=()=>{img.remove();addSymbol()};shell.append(img)}
+ else addSymbol();
+ return shell;
+}
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const shuffle=(arr,seed)=>{let t=seed>>>0;const rand=()=>{t=(Math.imul(t,1664525)+1013904223)>>>0;return t/4294967296};const a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// V5 teacher-verified polygon hit geometry; allow every visible instance.
+function polyInside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
+ const a=p[i],b=p[j];if(((a[1]>y)!==(b[1]>y))&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit
+ }return hit}
+function polyDistance(x,y,p){if(polyInside(x,y,p))return 0;let min=Infinity;
+ for(let i=0;i<p.length;i++){let a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1];
+ let t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/Math.max(1,dx*dx+dy*dy)));
+ min=Math.min(min,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy))}
+ return min}
+function photoHit(px,py){
+ if(!photoScene)return -1;
+ const box=el('scene').querySelector('.photo-board')?.getBoundingClientRect();
+ const tolerance=Math.min(48,Math.max(16,22*1599/Math.max(250,box?.width||600)));
+ const found=new Set(session.found),inside=[],near=[];
+ photoScene.targets.forEach((target,i)=>{
+  const polys=target.regions||[];if(!polys.length)return;
+  let direct=false,d=Infinity;
+  for(const poly of polys){if(polyInside(px,py,poly))direct=true;d=Math.min(d,polyDistance(px,py,poly))}
+  const center=Math.min(...polys.map(poly=>{
+   const cx=poly.reduce((v,p)=>v+p[0],0)/poly.length,cy=poly.reduce((v,p)=>v+p[1],0)/poly.length;
+   return Math.hypot(px-cx,py-cy)
+  }));
+  const entry={i,d,center,done:found.has(session.targets[i])};
+  if(direct)inside.push(entry);else if(d<=tolerance)near.push(entry);
+ });
+ const best=a=>a.sort((x,y)=>x.center-y.center||x.d-y.d)[0];
+ const choice=best(inside)||best(near);
+ return !choice?-1:choice.done?-2:choice.i;
+}
+function board(){
+ const field=el('scene');field.replaceChildren();field.className='scene mode-'+guideMode;
+ if(photoScene){
+   field.classList.add('photo-active');field.style.backgroundImage='none';
+   const canvas=document.createElement('div');canvas.className='photo-board';
+   canvas.style.backgroundImage='url("'+(photoScene.reviewSource?photoScene.file:PHOTO.root+photoScene.file)+'")';
+   const review=new URLSearchParams(location.search).get('debug')==='hotspots';
+   if(review){
+     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+     svg.setAttribute('viewBox','0 0 1599 900');svg.setAttribute('preserveAspectRatio','none');
+     svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+     photoScene.targets.forEach((t,i)=>{for(const region of t.regions||[]){
+       const p=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+       p.setAttribute('points',region.map(pt=>pt.join(',')).join(' '));
+       p.setAttribute('fill','#edc42a23');p.setAttribute('stroke','#edc42a');p.setAttribute('stroke-width','3');svg.append(p);
+     }});canvas.append(svg);
+   }
+   if(previewCandidate&&!photoScene.targets?.length){const msg=document.createElement('div');msg.className='precision-pending';msg.textContent=reviewMessage;canvas.append(msg);}
+   // A small tick appears by the object's edge only AFTER it has been found.
+   photoScene.targets.forEach((target,i)=>{
+     if(!session.found.includes(session.targets[i]))return;
+     const poly=target.regions?.[0];if(!Array.isArray(poly)||!poly.length)return;
+     const xs=poly.map(pt=>pt[0]),ys=poly.map(pt=>pt[1]);
+     const x=clamp(Math.max(...xs)-9,14,1585),y=clamp(Math.min(...ys)+10,14,886);
+     const check=document.createElement('span');check.className='photo-found-check';check.textContent='✓';
+     check.style.left=(x/1599*100)+'%';check.style.top=(y/900*100)+'%';
+     canvas.append(check);
+   });
+   canvas.addEventListener('click',ev=>{
+     if(completed||previewCandidate&&!photoScene.targets?.length)return;
+     const rect=canvas.getBoundingClientRect(),px=(ev.clientX-rect.left)*1599/rect.width,py=(ev.clientY-rect.top)*900/rect.height;
+     if(!Number.isFinite(px)||!Number.isFinite(py)||px<0||py<0||px>1599||py>900)return;
+     const picked=photoHit(px,py);
+     if(picked===-2){el('notice').textContent='✅ لقد عثرت على هذا الغرض بالفعل. ابحث عن الغرض التالي.';return}
+     if(picked>=0){lastPhotoMiss=null;if(!session.found.includes(session.targets[picked]))tap(session.targets[picked]);return}
+     const now=Date.now();if(lastPhotoMiss&&now-lastPhotoMiss.at<4000&&Math.hypot(px-lastPhotoMiss.x,py-lastPhotoMiss.y)<42){
+       el('notice').textContent='حاول لمس جزء آخر من الغرض أو تكبير الصورة';return;
+     }
+     lastPhotoMiss={x:px,y:py,at:now};wrong();
+   });
+   field.append(canvas);renderListAndScores();return;
+ }
+ const backgrounds=ART.scenes||[ART.background],view=backgrounds[session.scene%backgrounds.length];
+ field.style.backgroundImage='linear-gradient(0deg,#2943341c,#d3bc8a0d),url("'+view+'")';
+ const choices=shuffle(words.map((_,i)=>i).filter(i=>i!==6),session.seed);
+ const positions=shuffle(Array.from({length:15},(_,i)=>({
+  x:9+(i%5)*20+(i%3)*2.1,y:15+Math.floor(i/5)*32+(i%4)*1.8
+ })),session.seed+91);
+ choices.forEach((id,i)=>{if(session.found.includes(id))return;
+  const item=document.createElement('button');item.type='button';item.className='spot';
+  item.style.left=positions[i].x+'%';item.style.top=positions[i].y+'%';
+  item.style.transform='translate(-50%,-50%) rotate('+(((i*7+session.seed)%29)-14)+'deg) scale('+(.82+(i%5)*.06)+')';
+  item.setAttribute('aria-label','Object '+(i+1));item.dataset.item=id;
+  const img=document.createElement('img');img.src=images[id];img.alt='';item.append(img);
+  item.addEventListener('click',ev=>{ev.stopPropagation();tap(id)});field.append(item);
+ });
+
+ renderListAndScores();
+}
+function renderListAndScores(){
+ const list=el('words');list.replaceChildren();
+ for(const id of session.targets){
+   const li=document.createElement('li'),done=session.found.includes(id);
+   li.className=(done?'found ':'')+(guideMode==='picture'?'guide-picture':guideMode==='silhouette'?'guide-silhouette':'guide-word-only');
+   const guide=photoScene?draftCue(id):guideFor(id);if(guide)li.append(guide);
+   const label=document.createElement('span');label.textContent=(done?'✓ ':'')+words[id];li.append(label);list.append(li);
+ }
+
+ el('stage').textContent='الجزيرة '+session.stage+' · الشارة '+session.badge;
+ el('found').textContent=session.found.length+' / '+(previewCandidate?Math.max(0,session.targets.length):10);
+ el('bonus').textContent=(practiceOnly?'🎯 ':'⭐ ')+Math.floor(session.found.length/2)+'/5'+(practiceOnly?' تدريب':'');
+ el('mistakes').textContent='❤️'.repeat(Math.max(0,3-session.misses))+'🖤'.repeat(session.misses);
+}
+function send(done){parent.postMessage({type:'mej:hidden-progress',stage:session.stage,badge:session.badge,found:[...session.found],misses:session.misses,remaining:session.remaining,ended:!!done},location.origin)}
+function tap(id){if(completed)return;const now=Date.now();if(now-lastClick<160)return;lastClick=now;
+ if(!session.targets.includes(id)){wrong(true);return}
+ if(session.found.includes(id))return;
+ session.found.push(id);el('notice').textContent='Excellent! '+words[id]+' ✓';
+ if(session.found.length===10){finish('all');return}
+ send(false);board();
+}
+function wrong(item){if(completed)return;const now=Date.now();if(now-lastClick<160&&!item)return;lastClick=now;
+ session.misses=Math.min(3,session.misses+1);
+ el('notice').textContent='Try again! خطأ '+session.misses+' من 3';
+ if(session.misses>=3){finish('mistakes');return}send(false);board();
+}
+function finish(reason){if(completed)return;completed=true;clearInterval(timerHandle);session.ended=true;send(true);board();
+ const award=Math.floor(session.found.length/2);
+ const rewardLabel=practiceOnly?'<strong>🎯 '+award+' / 5 نقاط تدريب</strong><p>لا تُضاف نجوم إلى حساب الطالب</p>':'<strong>+'+award+' ⭐</strong><p>نجمة لكل غرضين صحيحين</p>';
+ const box=document.createElement('div');box.className='end';box.innerHTML='<div class="end-card"><h2>'+(reason==='all'?'أحسنت! اكتملت الجولة 🎉':reason==='mistakes'?'انتهت المحاولات الثلاث':'انتهى الوقت')+'</h2><p>جمعت '+session.found.length+' من 10 أغراض</p>'+rewardLabel+'<button class="back" id="closeGame">العودة إلى رحلتي</button></div>';
+ el('scene').append(box);el('closeGame').onclick=()=>parent.postMessage({type:'mej:hidden-close'},location.origin);
+}
+function tick(){if(!session||completed||session.remaining==null)return;const now=Date.now();const diff=clamp(Math.floor((now-lastTime)/1000),0,8);if(diff){lastTime=now;session.remaining=Math.max(0,session.remaining-diff);const sec=session.remaining;el('timer').textContent='⏱️ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(sec<=0){finish('timeout');return}if(sec%10===0)send(false)}}
+window.addEventListener('message',e=>{if(window.parent===window||e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='mej:hidden-init'||session)return;
+ const d=e.data;
+ practiceOnly=d.practice===true||d.preview===true;
+ // Stage is the learner's actual island level, not merely their registered grade.
+ const phase=Math.max(0,Math.min(12,Math.floor(Number(d.stage)||0)));
+ const grade=Number(d.grade)>=1&&Number(d.grade)<=12?Math.floor(Number(d.grade)):(phase===0?1:phase);
+ guideMode=grade<=4?'picture':grade<=9?'silhouette':'word';
+ el('instruction').textContent=guideMode==='picture'?'🔎 ابحث عن 10 أغراض بمساعدة صورها. ثلاث محاولات للأخطاء.':guideMode==='silhouette'?'🔎 ابحث عن 10 أغراض بمساعدة الظلال والكلمات. ثلاث محاولات للأخطاء.':'🔎 اقرأ الكلمات الإنجليزية وحدد 10 أغراض داخل المشهد. ثلاث محاولات للأخطاء.';
+ if(Array.isArray(d.items)&&d.items.length===16){
+   words=ART.words.map((word,i)=>typeof d.items[i]?.word==='string'?d.items[i].word:word);
+   images=ART.images.map((src,i)=>typeof d.items[i]?.src==='string'&&/^(data:image\/|\.\.?\/assets\/)/i.test(d.items[i].src)?d.items[i].src:src);
+ }
+ const all=words.map((_,i)=>i).filter(i=>i!==6);
+ const seed=Number(d.stage)*7919+Number(d.badge)*1013;
+ const proposed=shuffle(all,seed).slice(0,10);const saved=d.saved||{};
+ session={stage:d.stage,badge:d.badge,seed,scene:d.scene||0,targets:proposed,
+  found:Array.isArray(saved.found)?saved.found.filter(x=>proposed.includes(x)).slice(0,10):[],
+  misses:clamp(Number(saved.misses)||0,0,3),remaining:saved.remaining==null?null:clamp(Math.floor(Number(saved.remaining)||0),0,180),ended:false};
+ if(session.remaining==null)el('timer').textContent='⏱️ بدون مؤقت';
+ else{el('timer').textContent='⏱️ '+Math.floor(session.remaining/60)+':'+String(session.remaining%60).padStart(2,'0');el('timerToggle').disabled=true;}
+ // When the photo files are installed the objects are searched in the
+ // original illustration, not as separate floating sprites.
+ const scenes=PHOTO?.scenes||[];
+ // Fail closed: unapproved scenes are review-only, not playable for student stars.
+ // Scene targets must correspond to nine really mastered curriculum words and
+ // exactly one curriculum challenge word; never replace a live list with random words.
+ const norm=w=>String(w||'').toLowerCase().trim().replace(/\s+/g,' ');
+ const known=new Set((Array.isArray(d.masteredWords)?d.masteredWords:[]).map(norm));
+ const level=new Set((Array.isArray(d.levelWords)?d.levelWords:[]).map(norm));
+ const mapped=scenes.find(sc=>sc.approved===true&&sc.stage===Number(d.stage)&&sc.badge===Number(d.badge)&&sc.targets?.length===10
+   &&sc.targets.every(t=>Array.isArray(t.regions)&&t.regions.length)
+   &&sc.targets.filter(t=>known.has(norm(t.word))).length===9
+   &&sc.targets.filter(t=>!known.has(norm(t.word))&&level.has(norm(t.word))).length===1)||null;
+ const candidate=window.MEJPrecisionLibrary?.sceneSlots?.find(s=>s.stage===phase&&s.badge===Number(d.badge))||null;
+ previewCandidate=!mapped?candidate:null;
+ const previewAccess=practiceOnly&&(d.preview===true||d.practice===true);
+ const estimate=previewCandidate?.assetId?window.MEJPrecisionLibrary?.hotspots?.[previewCandidate.assetId]||{}:{};
+ const provisional=Object.entries(estimate).filter(([w,v])=>Array.isArray(v.points)&&v.points.length>=3)
+  .map(([word,v])=>({word,regions:[v.points.map(([x,y])=>[x*15.99,y*9])]}));
+ const reviewPlayable=previewAccess&&provisional.length===10&&new Set(provisional.map(t=>t.word)).size===10&&!!previewCandidate?.image;
+ const start=()=>{
+   if(photoScene?.targets?.length===10){
+     session.targets=Array.from({length:10},(_,i)=>i);
+     words=ART.words.slice();for(let i=0;i<10;i++)words[i]=photoScene.targets[i].word;
+   }else if(previewCandidate){session.targets=[];session.remaining=null;}
+   board();
+   if(reviewPlayable&&session.targets.length===10){el('notice').textContent='✅ اللعبة مفعّلة: ابحث عن الأغراض العشرة داخل الصورة. تُحتسب نقاط تدريب فقط دون منح نجوم.';}
+   if(previewCandidate&&session.targets.length===0){el('notice').textContent=reviewMessage;el('timerToggle').hidden=true;return;}
+   if(session.misses>=3||session.found.length===10||session.remaining===0){
+     finish(session.found.length===10?'all':session.misses===3?'mistakes':'timeout');return;
+   }
+   lastTime=Date.now();if(session.remaining!=null)timerHandle=setInterval(tick,1000);
+ };
+ if(mapped&&mapped.targets.length===10){
+   const img=new Image();img.onload=()=>{photoScene=mapped;start()};
+   img.onerror=()=>{photoScene=null;start()};
+   img.src=PHOTO.root+mapped.file;
+ }else if(candidate?.image){
+   // Incomplete approval MUST NOT turn draft geometry into a scored student attempt.
+   practiceOnly=true;
+   photoScene={file:candidate.image,reviewSource:true,targets:reviewPlayable?provisional:[]};
+   reviewMessage=previewAccess?'هذا المشهد محفوظ للمراجعة، لكن مناطق أغراضه لم تعتمد بعد. افتح محرر Precision Hotspots لإكمالها.':'هذه الصورة قيد المراجعة التعليمية، وستتاح لعبة البحث بعد اعتماد أغراضها.';
+   const img=new Image();img.onload=start;img.onerror=()=>{
+     practiceOnly=true;session.targets=[];session.remaining=null;photoScene=null;
+     reviewMessage='تعذر تنزيل الصورة الأصلية. لا يمكن تشغيل جولة غير مطابقة دون صورتها.';
+     el('notice').textContent=reviewMessage;
+     const field=el('scene');field.replaceChildren();field.style.backgroundImage='none';
+     const msg=document.createElement('div');msg.className='precision-unavailable';msg.textContent=reviewMessage;field.append(msg);
+     el('words').replaceChildren();el('timerToggle').hidden=true;
+   };img.src=candidate.image;
+ }else{
+   practiceOnly=true;previewCandidate={image:null};photoScene=null;session.targets=[];reviewMessage='لا توجد صورة معتمدة لهذا الموضوع بعد. لم تُستخدم صورة غير مناسبة بدلًا منها.';
+   el('notice').textContent=reviewMessage;board();
+   const field=el('scene');field.replaceChildren();field.style.backgroundImage='none';
+   const msg=document.createElement('div');msg.className='precision-unavailable';msg.textContent=reviewMessage;field.append(msg);
+   el('words').replaceChildren();el('timerToggle').hidden=true;
+ }
+});
+el('scene').addEventListener('click',ev=>{if(ev.target.closest('.spot,.photo-target,.photo-board,.end'))return;wrong()});
+el('timerToggle').onclick=()=>{
+ if(!session||completed||session.remaining!=null)return;
+ session.remaining=180;lastTime=Date.now();el('timerToggle').disabled=true;
+ el('timer').textContent='⏱️ 3:00';el('notice').textContent='بدأ تحدّي الوقت: 3 دقائق. انتهِ قبل انتهاء الوقت!';
+ timerHandle=setInterval(tick,1000);send(false);
+};
+el('back').onclick=()=>parent.postMessage({type:'mej:hidden-close'},location.origin);
+parent.postMessage({type:'mej:hidden-ready'},location.origin);
+})();
+</script></body></html>

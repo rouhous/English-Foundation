@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075caa"><meta name="referrer" content="no-referrer"><meta http-equiv="Cache-Control" content="no-store">
+<link rel="manifest" href="./portal-manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-192.png">
+<title>لوحة المعلم — رحلتي مع الإنجليزية</title>
+<style>
+:root{--deep:#063764;--navy:#074b8e;--blue:#0874c4;--cyan:#00a3df;--sky:#e8f7ff;--gold:#dfae54;--muted:#54748b;--line:#c6e1f0;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--deep);font-family:system-ui,Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#e9f7ff 0%,#bfe8f9 60%,#edfaff 100%);min-height:100dvh}
+header{background:linear-gradient(135deg,#043866,#0874bd 62%,#0ca2da);color:#fff;padding:22px 18px 45px;position:relative;overflow:hidden}header:after{content:"";position:absolute;bottom:-28px;right:-5%;width:110%;height:55px;border-radius:50% 50% 0 0;background:#e9f7ff}header .inner{max-width:1100px;margin:auto;position:relative;z-index:1}
+.brand{font-size:12px;letter-spacing:1px;color:#bddff2;font-weight:700}.top{display:flex;align-items:start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:clamp(24px,4.5vw,34px);margin:8px 0}h2{font-size:21px;margin:0 0 13px}h3{font-size:17px;margin:0 0 9px}.subtitle{color:#d7efff;font-size:14px;margin:4px 0 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button,.actions a{border:1px solid #a4d4ec;border-radius:12px;background:#ffffff1c;color:white;padding:9px 13px;font:inherit;text-decoration:none;cursor:pointer}
+main{max-width:1100px;margin:-10px auto 50px;padding:0 14px;position:relative;z-index:2}.sheet{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,24px);box-shadow:0 10px 30px #063c7220;margin-bottom:17px}
+.notice{color:#48677e;font-size:13px;line-height:1.8}.warning{border-right:4px solid var(--gold);background:#fff9e9;border-radius:10px;padding:10px 13px;font-size:13px;color:#8d641e}
+.metricGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.metric{border:1px solid #cce7f4;background:linear-gradient(145deg,#f5fcff,#e5f5ff);border-radius:16px;padding:16px}.metric strong{display:block;font-size:29px;color:var(--navy)}.metric small{color:var(--muted)}
+.classGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}.classCard{border:1px solid #b7ddec;background:linear-gradient(155deg,#fff,#eaf8ff);padding:17px;border-radius:17px;text-align:right;cursor:pointer;font:inherit;color:var(--deep);box-shadow:0 4px 15px #0c51800e}.classCard:hover,.classCard:focus-visible{outline:2px solid var(--cyan)}.classCard strong{display:block;font-size:22px}.classCard .mini{font-size:13px;color:var(--muted);margin:6px 0}.classCard .chip{display:inline-block;margin-top:8px;border-radius:9px;background:#d8ecff;padding:5px 9px;color:#075194;font-size:12px}.classCard .dot{color:var(--cyan)}
+.subline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:15px}.button{border:0;background:var(--navy);color:white;padding:11px 16px;border-radius:11px;font:inherit;cursor:pointer}.button.alt{background:#e5f4ff;color:var(--deep);border:1px solid #c0dfed}.button:disabled{opacity:.55;cursor:wait}.students{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.student{display:flex;flex-direction:column;gap:7px;align-items:stretch;border:1px solid #c7e2ef;border-radius:15px;background:#f8fcff;padding:15px;text-align:right;color:var(--deep);font:inherit;cursor:pointer}.student strong{font-size:16px}.student span{font-size:12px;color:var(--muted)}.student:hover,.student:focus-visible{outline:2px solid #4db6ed}
+.progress{background:#d8ebf7;border-radius:99px;height:8px;overflow:hidden}.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0474b8,#42c7e8)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:15px}.chart{border:1px solid #d5e8f2;border-radius:16px;padding:16px;min-width:0}.chartRow{display:grid;grid-template-columns:65px 1fr 42px;gap:8px;align-items:center;margin:13px 0;font-size:12px}.bar{height:21px;border-radius:7px;background:#e3f2fc;overflow:hidden;display:flex}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#0767b1,#29a9df);min-width:0}.stack{display:flex;overflow:hidden;border-radius:8px;height:25px;background:#e8f2f9}.stack span{min-width:0;display:block;height:100%}.legend{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px;font-size:11px;color:#496a81}.legend i{display:inline-block;height:10px;width:10px;border-radius:3px;margin-left:4px}
+input[type=search]{border-radius:12px;border:1px solid #c2ddeb;padding:12px;width:100%;font:inherit;margin-bottom:14px}#detail[hidden],#overview[hidden],#authNotice[hidden]{display:none!important}.detailTable{width:100%;border-collapse:collapse}.detailTable td{border-bottom:1px solid #ddecf6;padding:11px 6px}.detailTable td:first-child{color:var(--muted)}.detailTable td:last-child{font-weight:700;text-align:left}
+#loginRepair{display:flex;justify-content:center;margin:16px auto 0;min-height:42px}#authNotice{padding:22px;text-align:center}
+footer{text-align:center;color:#426b87;font-size:12px;padding:20px 10px}
+@media(max-width:720px){.charts{grid-template-columns:1fr}.classGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.classCard{padding:13px}.classCard strong{font-size:18px}.metricGrid{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding-bottom:43px}}
+@media print{body{background:white}header{background:white;color:#063764;padding-bottom:12px}.subtitle{color:#54748b}.actions,#loginRepair,.button{display:none!important}main{margin:0}.sheet{box-shadow:none;break-inside:avoid}}
+.levelsPanel{display:flex;flex-direction:column;gap:14px}
+.levelClass{border:1px solid #c8e1f2;background:#f9fcff;border-radius:15px;padding:13px}
+.levelClassHeader{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #dbeaf5;padding-bottom:9px;margin-bottom:12px;color:#093e6d}
+.levelClassHeader strong{font-size:16px}.levelClassHeader span{font-size:12px;color:#567991}
+.levelChips{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.levelChip{display:flex;align-items:center;gap:9px;border:1px solid #c5ddeb;border-radius:11px;background:white;padding:10px 12px;min-width:138px;flex:1 1 138px}
+.levelChip .levelAccent{display:block;flex:0 0 7px;height:32px;border-radius:6px}
+.levelChip .levelNumber{color:#123f63;font-size:13px}
+.levelChip .levelCount{margin-inline-start:auto;font-size:14px;color:#063764;white-space:nowrap}
+@media(max-width:600px){.levelChips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.levelChip{min-width:0;padding:9px 7px;gap:5px}.levelChip .levelNumber{font-size:12px}.levelChip .levelCount{font-size:12px}.levelChip .levelAccent{flex-basis:5px}}
+.sortControls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 14px}.sortControls label{font-weight:700;font-size:14px;color:#174d78}.sortControls select{flex:1;min-width:170px;border:1px solid #bdd9ec;background:#f5fbff;padding:11px;border-radius:12px;color:#0c4273;font:inherit}@media(max-width:520px){.sortControls select{width:100%}}
+.stackedLevelPanel{display:flex;flex-direction:column;gap:0}
+.classCompareRow{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:start;gap:9px;padding:14px 0;border-bottom:1px solid #dcebf5}
+.classCompareRow:last-child{border-bottom:0}
+.compareClassName{display:flex;align-items:center;justify-content:center;min-height:43px;border-radius:11px;background:#e9f3fe;color:#083960;font-size:15px;direction:ltr}
+.compareChartScroll{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.compareChart{display:flex;direction:rtl;width:100%;min-width:0;gap:0;align-items:stretch;padding:0 1px}
+.compareSegmentColumn{min-width:46px;display:flex;flex-direction:column;align-items:stretch;text-align:center;direction:ltr}
+.compareSegmentCount{height:35px;min-width:0;display:flex;justify-content:center;align-items:center;color:#fff;font-size:17px;font-weight:800;text-shadow:0 1px 2px #0004;white-space:nowrap}
+.compareSegmentColumn:first-child .compareSegmentCount{border-radius:0 10px 10px 0}
+.compareSegmentColumn:last-child .compareSegmentCount{border-radius:10px 0 0 10px}
+.compareSegmentColumn:only-child .compareSegmentCount{border-radius:10px}
+.compareSegmentLabel{font:700 12px system-ui,Tahoma,sans-serif;color:#0b3b67;padding:5px 0 2px;direction:ltr}
+@media(max-width:490px){.classCompareRow{grid-template-columns:52px minmax(0,1fr);gap:6px;padding:12px 0}.compareClassName{font-size:13px;min-height:35px}.compareSegmentCount{height:33px;font-size:15px}.compareSegmentLabel{font-size:11px}}
+
+.codeDialog{border:1px solid #b7d8eb;border-radius:20px;max-width:min(92vw,420px);width:100%;padding:22px;background:#fff;color:#063764;box-shadow:0 20px 60px #052a5160;text-align:center}
+.codeDialog::backdrop{background:#06284e88}.issuedCode{display:block;font-size:clamp(28px,6vw,40px);letter-spacing:5px;margin:18px 0;color:#074b8e}.codeDialogActions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.codeDialogActions button{min-width:105px}
+@media(max-width:540px){.actions{width:100%;gap:5px}.actions button{font-size:12px;padding:9px 8px;flex:1;white-space:nowrap}}
+@media print{.codeDialog{display:none!important}}
+.ownerScopeButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.ownerScopeButtons button{padding:15px 8px;border:1px solid #a9d5ed;border-radius:13px;background:#e9f5fd;color:#0b4d83;font:700 16px system-ui,Tahoma,sans-serif;cursor:pointer}.ownerScopeButtons button[aria-pressed="true"]{background:#075ca2;color:white;border-color:#075ca2}.ownerScopeButtons button:focus-visible{outline:3px solid #e7b955}@media(max-width:480px){.ownerScopeButtons button{font-size:14px;padding:13px 6px}}
+.levelPills{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center}
+.levelPill{font:700 11px system-ui,Tahoma,sans-serif;background:#e5f3ff;color:#09538f;border:1px solid #b9dcef;border-radius:8px;padding:5px 7px;white-space:nowrap}
+.levelPill.extraStars{background:#fff5df;border-color:#e6c886;color:#805713}
+.noLevelBreakdown{font-size:11px;color:#6b8396}
+.levelCompareBox{margin:18px 0;padding:13px;border:1px solid #c7e1ef;background:#f8fcff;border-radius:15px}
+.levelCompareBox h3{margin:0 0 6px}
+.levelTableScroll{max-width:100%;overflow:auto;border:1px solid #d0e3f0;border-radius:12px;background:#fff;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.levelsMatrix{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12px;white-space:nowrap;text-align:center}
+.levelsMatrix th,.levelsMatrix td{border-left:1px solid #e4edf5;border-bottom:1px solid #e4edf5;padding:10px 8px;min-width:57px}
+.levelsMatrix thead th{position:sticky;top:0;background:#e6f3fd;color:#084a80;z-index:1}
+.levelsMatrix th:first-child,.levelsMatrix td:first-child{position:sticky;right:0;min-width:150px;max-width:210px;text-align:right;z-index:2;background:#fff}
+.levelsMatrix thead th:first-child{background:#d8edfa;z-index:3}
+.levelsMatrix tbody tr:nth-child(even) td{background:#f7fbfe}
+.levelsMatrix tbody tr:nth-child(even) td:first-child{background:#f7fbfe}
+.levelsMatrix .matrixTotal,.levelsMatrix .matrixEarned{font-weight:800;color:#07558d}
+.levelsMatrix .matrixZero{color:#849cac}.levelsMatrix .matrixUnavailable{color:#8d9da6}
+.levelsMatrix .matrixExtra{color:#9e690d;background:#fff7e8;font-weight:800}
+.matrixStudentName{border:0;background:none;padding:0;font:700 12px system-ui,Tahoma,sans-serif;color:#074b8e;cursor:pointer;text-align:right;white-space:normal}
+.matrixStudentName:hover,.matrixStudentName:focus-visible{text-decoration:underline;outline:2px solid #0ba3d5}
+#studentDetails .chartRow{grid-template-columns:65px minmax(0,1fr) 85px}
+#studentDetails .chartRow strong{text-align:left;white-space:nowrap}
+@media(max-width:600px){.levelCompareBox{padding:9px}.levelsMatrix th:first-child,.levelsMatrix td:first-child{min-width:120px;max-width:150px}.levelsMatrix th,.levelsMatrix td{padding:9px 7px;min-width:53px}}
+@media print{.levelTableScroll{overflow:visible}.levelsMatrix{font-size:9px}.levelsMatrix th,.levelsMatrix td{padding:4px 3px;min-width:0}}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="../assets/teacher-dashboard-v2.js?v=20261122-week-comparison-1" defer></script>
+</head><body>
+<header><div class="inner"><div class="top"><div><div class="brand">MY ENGLISH JOURNEY · رحلتي مع الإنجليزية</div><h1>لوحة المعلم</h1><p class="subtitle" id="identity">تقدم الطلاب والصفوف — مزامنة داخل التطبيق</p></div><div class="actions"><button id="refresh" type="button">↻ تحديث</button><a href="./teacher-reports.html" title="تقارير الأخطاء والمهارات والأنشطة المتكررة">التقارير التشخيصية</a><button id="issueCode" type="button">رمز الطلاب</button><button id="print" type="button">طباعة</button><button id="logout" type="button">تسجيل خروج</button></div></div></div></header>
+<dialog id="codeDialog" aria-labelledby="codeDialogTitle" class="codeDialog">
+ <h2 id="codeDialogTitle">رمز ربط الطلاب الجديد</h2>
+ <p class="notice">استخدم الرمز الجديد لربط الطلاب الجدد. الطلاب المرتبطون سابقًا يبقون مرتبطين بمعلمهم.</p>
+ <strong id="codeValue" dir="ltr" class="issuedCode"></strong>
+ <p id="codeStatus" class="notice" role="status" aria-live="polite"></p>
+ <div class="codeDialogActions"><button id="copyCode" type="button" class="button alt">نسخ الرمز</button><button id="closeCode" type="button" class="button">إغلاق</button></div>
+</dialog>
+<main>
+<section id="authNotice" class="sheet" hidden><h2>تسجيل الدخول للمعلم</h2><p class="notice" id="authMessage">اختر حساب Google المعتمد لعرض طلابك.</p><div id="loginRepair"></div><a href="./teacher-portal.html" class="button alt" style="display:inline-block;text-decoration:none">العودة إلى البوابة</a></section>
+<section id="overview" hidden>
+ <div id="ownerScopes" class="sheet" hidden>
+ <h2>متابعة طلابي</h2>
+ <div class="ownerScopeButtons" role="group" aria-label="اختيار جهة ارتباط الطلاب">
+  <button id="ownerPrivate" type="button" aria-pressed="true">خاص</button>
+  <button id="ownerSchool" type="button" aria-pressed="false">مدرسة وادي الحواسنة</button>
+ </div>
+ <p id="ownerLinkedStatus" class="notice" role="status"></p>
+ </div>
+ <div class="sheet"><p class="notice">«نشاط الأسبوع الحالي» = عدد محاولات التدريب من الأحد 00:01 حتى السبت 23:59 بتوقيت عُمان. لا يشمل مجموع المحاولات منذ التسجيل. يُحسب من السجلات المتزامنة؛ قد تكون أوقات بعض المحاولات القديمة تقريبية.</p><div class="subline"><div><h2>نظرة عامة</h2><p class="notice" id="dataScope">البيانات المباشرة والسجلات التجريبية منفصلتان</p></div></div><div class="metricGrid" id="metrics"></div></div>
+ <div class="sheet"><div class="subline"><h2>صفوفي</h2><span id="classCount" class="notice"></span></div><div id="classes" class="classGrid"></div></div>
+<div class="sheet"><div class="subline"><h2>مقارنة الصفوف</h2><a href="./teacher-reports.html" class="button alt" style="text-decoration:none">تقرير الأخطاء والمهارات</a></div><div id="charts" class="charts"></div><p class="notice">توزيع الطلاب بحسب المستوى، وأعلى عدد نجوم في كل صف. السجلات القديمة مميزة بأنها تجريبية.</p></div>
+</section>
+<section id="detail" hidden>
+ <div class="sheet"><div class="subline"><button id="back" class="button alt" type="button">← جميع الصفوف</button><span id="detailScope" class="notice"></span></div><h2 id="detailTitle">قائمة الطلاب</h2><div class="metricGrid" id="detailMetrics"></div><div style="height:14px"></div><div class="sortControls">
+<label for="sortStudents">ترتيب الطلاب</label>
+<select id="sortStudents" aria-label="ترتيب الطلاب">
+<option value="stars">الأكثر نجومًا أولًا</option>
+<option value="weekly-stars">أكثر نجوم هذا الأسبوع أولًا</option>
+<option value="previous-week-stars">أكثر نجوم الأسبوع الماضي أولًا</option>
+<option value="level">الأعلى مستوى أولًا</option>
+</select>
+</div>
+<input id="studentSearch" type="search" placeholder="ابحث عن طالب في هذا الصف" autocomplete="off">
+<div class="levelCompareBox">
+<h3>مقارنة نجوم الطلاب حسب المستوى (L0–L12)</h3>
+<p class="notice">يعرض الجدول مجموع النجوم والنجوم المكتسبة خلال الأسبوع الحالي (الأحد 00:01 إلى السبت 23:59 بتوقيت عُمان) ثم توزيع النجوم على المستويات. يمكنك اختيار «نجوم المستوى» من قائمة الترتيب، وتحريك الجدول أفقيًا على الهاتف. الفرق بين المجموع ونجوم المستويات يظهر في «غير موزعة» دون تخمين مصدره. الرمز — يعني أن البيانات غير متوفرة.</p>
+<div id="levelsComparison" class="levelTableScroll" role="region" aria-label="جدول مقارنة النجوم حسب المستوى" tabindex="0"></div>
+</div>
+<h3>بطاقات الطلاب</h3><div id="studentList" class="students"></div></div>
+ <div class="sheet" id="studentDetail" hidden><div class="subline"><h2 id="studentTitle">تفاصيل تقدم الطالب</h2><button id="closeStudent" class="button alt" type="button">إغلاق</button></div><div id="studentDetails"></div></div>
+</section>
+<section id="loading" class="sheet"><p role="status" id="message">جار التحقق من الحساب وتحميل الصفوف...</p></section>
+</main>
+<footer>بوابة المعلم · البيانات خاصة بالمعلم المعتمد</footer>
+</body></html>

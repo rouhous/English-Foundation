@@ -1908,7 +1908,7 @@ document.getElementById('app').innerHTML=`<div class="journey-dashboard journey-
  <p class="mej-daily-motivation">راجع كلماتك كل يوم، اجمع نجوم أكثر و افتح شارات جديدة</p>
  ${mejMissionBadgeMarkup(p)}
  ${reviewCount===0&&!fallbackCount?'<p class="mej-daily-empty">تعلّم بعض الكلمات أولًا، ثم ستظهر لك مهمة مراجعة بديلة.</p>':''}
- <button class="btn mint" type="button" onclick="beginSpacedReview()" ${reviewCount===0&&!fallbackCount?'disabled':''}>${reviewCount>0?'ابدأ مهمة اليوم · 8 أسئلة كحد أقصى':fallbackCount?'راجع كلمات تعلمتها · 8 أسئلة':'تعلّم كلمات جديدة أولًا'}</button>
+ <button class="btn mint" type="button" onclick="beginSpacedReview()" ${reviewCount===0&&!fallbackCount?'disabled':''}>${reviewCount>0?'ابدأ مهمة اليوم · 8 أسئلة كحد أقصى':fallbackCount?'راجع كلمات تعلمتها · 8 أسئلة كحد أقصى':'تعلّم كلمات جديدة أولًا'}</button>
 </section>
 
 <section class="j23-panel mej-hidden-intro"><h2>🔎 Hidden Objects · كنوز المفردات</h2><p>افتح الشارات لتفتح ألعابًا وتحصل على نجوم إضافية.</p><div class="mej-hidden-rewards"><b>⭐ ${m}/50 نجمة أساسية</b><b>✨ ${window.mejHiddenStageBonus?.(g,p)||0}/50 نجمة بونص</b><b>🏆 ${(m+(window.mejHiddenStageBonus?.(g,p)||0))}/100</b></div><small>كل 5 نجوم أساسية تفتح شارة وجولة جديدة. اجمع 10 أغراض للحصول على 5 نجوم إضافية، وتنتهي الجولة بعد 3 أخطاء.</small></section>

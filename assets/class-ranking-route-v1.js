@@ -16,7 +16,12 @@
    return;
   }
   const provider=(async function(){
-   if(typeof window.MEJSyncMissionBadges==='function')await window.MEJSyncMissionBadges();
+   if(typeof window.MEJSyncMissionBadges==='function'){
+    // Do not hold the class ranking behind a slow badge sync. The request
+    // continues in the background and its result is intentionally ignored here.
+    const badgeSync=Promise.resolve().then(()=>window.MEJSyncMissionBadges()).catch(()=>null);
+    await Promise.race([badgeSync,new Promise(resolve=>setTimeout(resolve,3500))]);
+   }
    const token=localStorage.getItem('MEJ_STUDENT_ACCESS_V1')||'';
    if(!/^[a-f0-9]{64}$/.test(token))throw Error('STUDENT_LOGIN_REQUIRED');
    const response=await fetch('https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-class-ranking',{

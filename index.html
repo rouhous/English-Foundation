@@ -2208,7 +2208,7 @@ function mejMissionSync(profile,completedToday=false){
    });
    const result=await response.json();
    if(!response.ok||result?.ok!==true||!Array.isArray(result.completionDays))throw Error('MISSION_SYNC_UNAVAILABLE');
-   const days=[...new Set([...local.days,...result.completionDays.filter(x=>typeof x==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x))])].sort();
+   const days=[...new Set([...local.days,...result.completionDays.filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x))])].sort();
    const tiers=['bronze','silver','gold','diamond'];
    const serverTier=tiers.indexOf(result.missionBadgeTier);
    const best=Math.max(local.bestStreak,Number.isSafeInteger(result.missionBestStreak)?result.missionBestStreak:0);

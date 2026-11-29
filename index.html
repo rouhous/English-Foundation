@@ -1638,7 +1638,7 @@ function mejEnsureSkillLegacyFloor(p){
  p.stageSkillLegacyBaselineV1=baseline;
 }
 function stageStars(g,p=active()){
- if(Number(g)===0)return mejLegacyRawStageStars(0,p);
+ if(Number(g)===0)return Math.min(MEJ_STAGE_TARGET,Math.max(0,mejLegacyRawStageStars(0,p)));
  mejEnsureSkillLegacyFloor(p);
  const current=mejSkillBarsSum(g,p);
  const floor=Math.max(0,Math.min(50,Number(p.stageSkillLegacyFloorV1?.[g])||0));

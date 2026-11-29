@@ -2912,7 +2912,10 @@ function importProgress(){
  };
  x.click();
 }
-route('home');
+if(location.hash==='#journey'){
+ route('journey');
+ history.replaceState(null,'',location.pathname+location.search);
+}else route('home');
 if(mejRestoreDiagnostic())displayQuestion();
 
 // Keep Latin sentences and their final punctuation in left-to-right order inside RTL pages.

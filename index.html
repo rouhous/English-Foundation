@@ -2222,8 +2222,7 @@ function mejMissionSync(profile,completedToday=false){
      const holder=document.createElement('div');holder.innerHTML=mejMissionBadgeMarkup(profile);
      if(holder.firstElementChild)current.replaceWith(holder.firstElementChild);
     }
-    if(document.getElementById('mej-ranking-root')&&typeof window.showClassRanking==='function')window.showClassRanking();
-   }
+    }
    return result;
   }catch(_){
    mejMissionSyncAttempted.delete(id);
@@ -2233,6 +2232,7 @@ function mejMissionSync(profile,completedToday=false){
  mejMissionSyncPending.set(id,task);
  return task;
 }
+window.MEJSyncMissionBadges=function(){return mejMissionSync(active(),false)};
 function mejMissionBadgeMarkup(profile){
  mejMissionSync(profile,false);
  const state=mejMissionBadgeState(profile),tier=state.tier,next=state.next;

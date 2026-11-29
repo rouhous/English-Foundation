@@ -231,7 +231,8 @@ Deno.serve(async req=>{
    }
    if(body.completedToday===true)validDays.push(omanToday);
    const merged=await db('rpc/mej_merge_daily_mission_days',{
-    p_student_ref:link.student_ref,p_completion_days:[...new Set(validDays)].sort()
+    p_student_ref:link.student_ref,p_legacy_days:[...new Set(validDays)].sort(),
+    p_completion_day:body.completedToday===true?omanToday:null
    });
    if(!Array.isArray(merged))throw Error('MISSION_STATE_UNAVAILABLE');
    const state=missionStats(merged);

@@ -1897,14 +1897,14 @@ document.getElementById('studentName')?.focus()}
 function closeProfile(){document.getElementById('journeyModal')?.remove()}
 async function saveProfileModal(isNew){const name=document.getElementById('studentName').value.trim();if(!name){toast('يرجى كتابة اسم الطالب');return}const oldId=db.active;mejCapture(oldId);let created=null;if(isNew){created=newProfile();db.profiles[created.id]=created;db.active=created.id;mejSwitch(created.id)}const ok=await saveStudent();if(!ok){if(created){delete db.profiles[created.id];db.active=oldId;mejSwitch(oldId)}return}closeProfile()}
 function letsGo(){if(!active().name){openProfile(true);toast('سجّل بياناتك أولًا لتبدأ الرحلة');return}const scene=document.getElementById('voyageScene');scene?.classList.add('depart');setTimeout(()=>route('journey'),1550)}
-function journey(){const p=active(),g=currentIsland(p),m=stageStars(g,p),badges=islandBadges(g,p),earned=badges.filter(b=>b.earned).length,reviewCount=mejReviewQueue(p).length,streak=mejActivityStreak(p);
+function journey(){const p=active(),g=currentIsland(p),m=stageStars(g,p),badges=islandBadges(g,p),earned=badges.filter(b=>b.earned).length,reviewCount=mejReviewQueue(p).length,missionStreak=mejMissionBadgeState(p).streak;
 const fallbackCount=reviewCount===0?mejDailyMissionFallbackPool(p).length:0;
 const actions=[['🏝️','المحطات',"route('levels')"],['🎯','المهارات',"route('skills')"],['🧭','التشخيص',"route('diagnostic')"],['📊','المعاينة',"route('reports')"]];
 document.getElementById('app').innerHTML=`<div class="journey-dashboard journey-v23">
 <section class="j23-head j26-head"><div class="j23-brand j26-brand"><span class="j23-avatar" aria-hidden="true">👨🏻‍🎓</span><div class="j26-brand-title"><strong lang="en" dir="ltr">My English Journey</strong><small>رحلتي مع الإنجليزية</small></div></div><div class="j34-card-toolbar"><button type="button" class="journey-home-mini" onclick="route('home')" aria-label="العودة إلى الصفحة الرئيسية">🏠 الرئيسية</button></div><div class="j23-status j26-status"><strong>⛵ رحلتي الحالية <span lang="en" dir="ltr">Current Journey</span></strong><div class="j26-detail"><span class="j26-name">${esc(p.name||'الطالب')}</span><span>الصف ${esc(p.grade||'—')}</span><span>${mejVoyagePlace(g)} · ${esc(mejVoyageGrade(g))}</span></div><div class="j23-meter"><div class="j23-progress" role="progressbar" aria-label="إتقان المستوى الحالي" aria-valuemin="0" aria-valuemax="50" aria-valuenow="${m}"><i style="width:${pct(m,50)}%"></i></div><span class="j26-count">${m}/50 · ${pct(m,50)}%</span><span class="j26-stars">⭐ ${fmt(p.stars)}</span></div>${renderStageSkillBars(g,p)}<div class="j34-progress-note">📘 الإتقان: تُحتسب الكلمة أو المهارة بعد إجابتين صحيحتين عنها. <span>📊 إنجاز البرنامج: ${(totalMaster(p)/2600*100).toFixed(2)}% · ${totalMaster(p)}/2600</span></div></div></section>
 <section class="j23-panel" id="mejDailyReview" aria-label="أراجع كلماتي">
  <div class="j23-heading"><div><h2>📚 أراجع كلماتي</h2></div><b>🗓️</b></div>
- <div class="mej-hidden-rewards mej-daily-stats"><b>📌 مهمة اليوم: ${reviewCount}</b><b>🔥 الانجاز: ${streak} يوم</b></div>
+ <div class="mej-hidden-rewards mej-daily-stats"><b>📌 مهمة اليوم: ${reviewCount}</b><b>🔥 الانجاز: ${missionStreak} يوم</b></div>
  <p class="mej-daily-motivation">راجع كلماتك كل يوم، اجمع نجوم أكثر و افتح شارات جديدة</p>
  ${mejMissionBadgeMarkup(p)}
  ${reviewCount===0&&!fallbackCount?'<p class="mej-daily-empty">تعلّم بعض الكلمات أولًا، ثم ستظهر لك مهمة مراجعة بديلة.</p>':''}
@@ -2218,6 +2218,8 @@ function mejMissionSync(profile,completedToday=false){
    if(active()?.id===id){
     const current=document.querySelector('#mejDailyReview .mej-mission-badge-area');
     if(current){const holder=document.createElement('div');holder.innerHTML=mejMissionBadgeMarkup(profile);if(holder.firstElementChild)current.replaceWith(holder.firstElementChild);}
+    const stats=document.querySelector('#mejDailyReview .mej-daily-stats b:nth-child(2)');
+    if(stats)stats.textContent='🔥 الانجاز: '+mejMissionBadgeState(profile).streak+' يوم';
    }
    return result;
   }catch(_){mejMissionSyncAttempted.delete(id);return null}
@@ -2235,10 +2237,9 @@ function mejMissionBadgeMarkup(profile){
  return '<div class="mej-mission-badge-area" aria-label="شارات مهام المراجعة">'+
   '<div class="mej-mission-award '+tierClass+'" title="'+title+'">'+
    '<span class="mej-mission-medal-face" aria-hidden="true">'+(tier?tier.symbol:'🔒')+'</span>'+
-   '<span class="mej-mission-award-copy"><strong>'+(tier?'شارة '+tier.label:'ابدأ طريق الشارات')+'</strong>'+
-   '<small>'+(tier?'أفضل سلسلة: '+state.bestStreak+' يوم':'أول شارة عند إكمال 3 أيام متتالية')+'</small></span></div>'+
-  '<div class="mej-mission-next"><b>سلسلة مهام المراجعة: '+state.streak+' يوم</b>'+
-   (next?'<small>المحطة التالية: '+next.symbol+' '+next.label+' عند '+next.days+' أيام</small>':'<small>واصل التقدم؛ يمكن إضافة مستويات شارات جديدة لاحقاً.</small>')+
+   '<span class="mej-mission-award-copy"><strong>'+(tier?'شارة '+tier.label:'ابدأ طريق الشارات')+'</strong></span></div>'+
+  '<div class="mej-mission-next"><b>'+(next?'الشارة التالية':'اكتملت الشارات الحالية')+'</b>'+
+   (next?'<small>'+next.symbol+' '+next.label+' عند '+next.days+' أيام متتالية</small>':'<small>واصل المراجعة؛ قد تُضاف شارات جديدة لاحقاً.</small>')+
   '</div></div>';
 }
 function mejDecorateClassRanking(){

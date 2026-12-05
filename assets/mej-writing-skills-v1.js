@@ -123,7 +123,7 @@ function chart(g,index){
   const bar=E('div');bar.style.cssText='height:100%;width:'+(n/max*100)+'%;background:#087ca8;border-radius:5px';track.append(bar);
   row.append(E('span',label),track,E('span',String(n)));graph.append(row);
  }box.append(graph,E('p',task.help));
- const area=E('textarea');area.placeholder='Introduction...\nMain data and comparisons...\nConclusion...';box.append(area);
+ const area=E('textarea');area.placeholder='Introduction...\nMain data and comparisons...\nConclusion...';area.dataset.mejGrade=String(g);area.dataset.mejGenre='informative';area.dataset.mejTopic=(task.title+'. '+(g===8?'Survey report':'Data summary')+' based on the chart: '+task.values.map(x=>x[0]+' '+x[1]).join(', ')).slice(0,400);box.append(area);
  const count=E('p','0 / '+task.minimum+' words');area.oninput=()=>count.textContent=(area.value.trim()?area.value.trim().split(/\s+/).length:0)+' / '+task.minimum+' words';box.append(count);
  const buttons=E('div');buttons.className='controls';const feedback=E('p');feedback.setAttribute('aria-live','polite');
  const help=E('button','إرشادات');help.onclick=()=>feedback.textContent='اذكر موضوع الرسم، ثم أعلى وأقل قيمة، وقارن البيانات بالأرقام. لا تضف أسبابًا أو حقائق غير موجودة في الرسم.';

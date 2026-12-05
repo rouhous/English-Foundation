@@ -678,8 +678,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const section=area.closest('section.card,section,.card,main,article')||area.parentElement?.parentElement;
   if(!section||!/writing|كتابة|المسودة/i.test(section.textContent||''))return null;
   const selects=[...section.querySelectorAll('select')];
-  const grade=selects.find(s=>[...s.options].some(o=>/^(11|12)$/.test(o.value||o.textContent.trim())));
-  const topic=selects.find(s=>s!==grade&&!s.dataset.mejGenreSelector&&s.options.length>1);
+  const grade=selects.find(s=>(s.getAttribute('onchange')||'').startsWith('writingStudio'))||selects.find(s=>[...s.options].some(o=>/^(11|12)$/.test(o.value||o.textContent.trim())));
+  const topic=section.querySelector('#topicSelect')||selects.find(s=>s!==grade&&!s.dataset.mejGenreSelector&&s.options.length>1);
   return {area,section,grade,topic,genre:document.getElementById('mej-writing-genre')};
  }
  function element(tag,txt,parent,style){
@@ -746,10 +746,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
    const cur=writing();if(!cur)return;
    const text=cur.area.value.trim();
    if(text.length<50||text.length>7000){status.textContent='اكتب بين 50 و7000 حرف قبل طلب التحليل.';return;}
-   const topic=cur.topic?.selectedOptions?.[0]?.textContent||'';
-   const grade=Number(cur.grade?.value||0);
-   const genre=cur.genre?.value||'opinion';
-   if(!cur.topic?.value||!topic||![5,6,7,8,9,10,11,12].includes(grade)){status.textContent='اختر الصف والموضوع أولًا.';return;}
+   /* Never block grading on the grade/topic selection: take them from the activity itself, with fallbacks. */
+   const ds=cur.area.dataset||{};
+   let grade=Number(ds.mejGrade||cur.grade?.value||0);
+   if(!(grade>=1&&grade<=12))grade=Number((document.body.textContent.match(/الصف\s*(\d{1,2})/)||[])[1]||0);
+   if(!(grade>=1&&grade<=12))grade=10;
+   grade=Math.min(12,Math.max(5,grade));
+   let topic=(ds.mejTopic||cur.topic?.selectedOptions?.[0]?.textContent||'').trim();
+   if(!cur.topic?.value&&!ds.mejTopic)topic='';
+   if(!topic)topic='Free writing at Grade '+grade+' level: write about the task shown on the page.';
+   topic=topic.slice(0,400);
+   const genre=ds.mejGenre||cur.genre?.value||'opinion';
    busy=true;button.disabled=true;button.style.opacity='.55';results.replaceChildren();
    status.textContent='يتم تحليل الأفكار وترتيب الفقرات والتراكيب اللغوية...';
    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),27000);

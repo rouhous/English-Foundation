@@ -678,8 +678,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const section=area.closest('section.card,section,.card,main,article')||area.parentElement?.parentElement;
   if(!section||!/writing|كتابة|المسودة/i.test(section.textContent||''))return null;
   const selects=[...section.querySelectorAll('select')];
-  const grade=selects.find(s=>[...s.options].some(o=>/^(11|12)$/.test(o.value||o.textContent.trim())));
-  const topic=selects.find(s=>s!==grade&&!s.dataset.mejGenreSelector&&s.options.length>1);
+  const grade=selects.find(s=>(s.getAttribute('onchange')||'').startsWith('writingStudio'))||selects.find(s=>[...s.options].some(o=>/^(11|12)$/.test(o.value||o.textContent.trim())));
+  const topic=section.querySelector('#topicSelect')||selects.find(s=>s!==grade&&!s.dataset.mejGenreSelector&&s.options.length>1);
   return {area,section,grade,topic,genre:document.getElementById('mej-writing-genre')};
  }
  function element(tag,txt,parent,style){

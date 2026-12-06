@@ -348,6 +348,8 @@ saveProfileModal=async function(isNew){
  if(!grade||(teacherCode&&(!/^\d{6}$/.test(teacherCode)||grade==='other'))||(section&&!/^[1-9]\d{0,2}$/.test(section))){error('تحقق من الصف والقسم ورمز المعلم.');return}
  const data={name,grade,teacherCode},profileRef=await ref(p),original=db.active;
  if(saving)return;saving=true;modal.inert=true;
+ const savingText='⏳ جارٍ الحفظ... قد يستغرق ذلك بضع ثوانٍ. لا تغلق الصفحة.';
+ if(fresh&&msg&&msg.firstChild){msg.firstChild.textContent=savingText;try{msg.scrollIntoView({block:'nearest'})}catch(_){}}
  try{
   if(fresh){
    if(!recover&&parts.some(s=>!s)){
@@ -401,7 +403,7 @@ saveProfileModal=async function(isNew){
  }catch(e){
   error(messages[e.message]||'تعذّر حفظ الحساب. تحقق من الاتصال ثم أعد المحاولة.');
   if(e.message==='ALREADY_REGISTERED'&&codeInput){codeInput.hidden=false;codeInput.focus()}
- }finally{modal.inert=false;saving=false}
+ }finally{modal.inert=false;saving=false;if(msg&&msg.firstChild&&msg.firstChild.textContent===savingText)msg.firstChild.textContent=''}
 };
 const oldSwitch=switchUser;
 switchUser=function(id){

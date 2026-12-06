@@ -284,10 +284,13 @@ self.addEventListener('fetch',event=>{
   })());
   return;
  }
- event.respondWith(caches.open(CACHE).then(c=>c.match(request,{ignoreSearch:true})).then(async cached=>{
+ event.respondWith((async()=>{
+  // Look only in the current release cache, never in older ones.
+  const current=await caches.open(CACHE);
+  const cached=await current.match(request,{ignoreSearch:true});
   if(cached)return cached;
   const response=await fetch(request);
-  if(response.ok){try{await(await caches.open(CACHE)).put(request,response.clone())}catch(_){}}
+  if(response.ok){try{await current.put(request,response.clone())}catch(_){}}
   return response;
- }));
+ })());
 });

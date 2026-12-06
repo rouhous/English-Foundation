@@ -1,0 +1,29 @@
+name: tmp apply index text fix
+on:
+  push:
+    branches: [fix/flash-rtl-map-saving-20261206]
+    paths: ['.github/workflows/tmp-apply-index-fix.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/flash-rtl-map-saving-20261206
+      - name: Replace the 24 question text with 10
+        run: |
+          python3 - <<'PY'
+          p='index.html'
+          s=open(p,encoding='utf-8').read()
+          old='من <b>24 سؤالًا</b>'
+          new='من <b>10 أسئلة</b>'
+          assert s.count(old)==1, s.count(old)
+          open(p,'w',encoding='utf-8').write(s.replace(old,new))
+          PY
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html
+          git commit -m "Diagnostic intro text: 10 questions (matches the real quiz)"
+          git push

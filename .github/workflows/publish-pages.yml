@@ -36,9 +36,9 @@ jobs:
             cp -a "$source_dir/$file" "$publish_dir/"
           done
 
-          # Copy the seven runtime trees while excluding known development/archive material.
+          # Copy the six runtime trees while excluding known development/archive material.
           # Keep all other extensions and paths so nested runtime imports and media survive.
-          for dir in assets coastal-arcade hidden-objects boat-game exam-practice games omani-sailor; do
+          for dir in assets coastal-arcade hidden-objects exam-practice games omani-sailor; do
             test -d "$source_dir/$dir" || { echo "Missing required runtime directory: $dir" >&2; exit 1; }
             mkdir -p "$publish_dir/$dir"
             rsync -a \

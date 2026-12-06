@@ -2,7 +2,7 @@
  * Navigation must never wait for the network when the PWA shell is cached.
  * Never clear localStorage/IndexedDB or intercept remote student reports.
  */
-const CACHE='mej-journey-release-20261130-v11';
+const CACHE='mej-journey-release-20261206-v12';
 const isFreshShellAsset=path=>/(?:\/assets\/(?:student-cloud-progress-v1\.js|mej-companion-(?:art|live)-v1\.js|mej-spelling-skills-v1\.js|mej-spaced-review-v1\.js|mej-grammar-feedback-v1\.js)|teacher-dashboard-v2\.js|\/assets\/sea-map\/stations\.(?:js|css)|\/mobile-home-fix\.css|\/assets\/(?:mej-writing-skills-v1\.js|skills-souq\/(?:room\.css|index\.html))|\/coastal-arcade\/index\.html)$/.test(path);
 const CORE=['./assets/skills-souq/room.css','./assets/skills-souq/index.html','./assets/skills-souq/phone.webp','./assets/skills-souq/computer.webp','./assets/skills-souq/student.webp','./assets/sea-map/boat.webp','./assets/sea-map/castle.webp','./assets/sea-map/desktop.webp','./assets/sea-map/phone.webp','./assets/sea-map/stations.css','./assets/sea-map/stations.js','./coastal-arcade/index.html','./coastal-arcade/app-bridge.js','./coastal-arcade/quality-fixes.js','./assets/mej-sailor-host.js','./assets/mej-hidden-badges-v1.css','./hidden-objects/index.html','./hidden-objects/assets.js','./hidden-objects/photo-scenes.js','./hidden-objects/precision-v3-client.js','./hidden-objects/first-badge-practice.js','./hidden-objects/practice-region-library-a.js','./hidden-objects/practice-region-library-b.js','./hidden-objects/practice-region-library-c.js','./hidden-objects/practice-region-loader.js','./hidden-objects/museum-scene-practice-20261116.js','./hidden-objects/assets/stage04-badge03_museum.webp','./hidden-objects/airport-scene-practice-20261116.js','./hidden-objects/assets/stage08-badge05_airport.webp','./hidden-objects/generated-13-scene-practice-20261116.js','./hidden-objects/assets/base_classroom.webp','./hidden-objects/assets/variant_classroom.webp','./hidden-objects/assets/variant_souq_harbour.webp','./','./index.html','./mobile-home-fix.css','./assets/stage5-responsive.css',
  './manifest.webmanifest','./assets/mej-writing-curriculum-v3.js','./assets/mej-writing-skills-v1.js','./assets/mej-mobile-ui-v2.css','./assets/mej-companion-art-v1.js','./assets/mej-companion-live-v1.js','./assets/mej-skill-expansion-v1.js','./assets/mej-spelling-skills-v1.js','./assets/mej-spaced-review-v1.js','./assets/mej-grammar-feedback-v1.js','./assets/student-cloud-progress-v1.js','./assets/verified-offline-outbox-v1.js','./assets/verified-sync-bridge-v1.js','./icon-192.png','./icon-512.png',
@@ -65,7 +65,12 @@ self.addEventListener('install',event=>{
 let didNavigateForMaintenanceCleanup = false;
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
-  // Remove only the temporary maintenance cache(s); retain every app/offline cache.
+  // Remove every older app release cache so an old page or script can never be served again.
+  // Only the current release cache stays. Other apps (for example omani-dhow:) keep their own caches.
+  for(const name of (await caches.keys()).filter(n=>n.startsWith('mej-journey-release-')&&n!==CACHE)){
+   try{await caches.delete(name)}catch(error){console.warn('Old release cache cleanup postponed:',name,error)}
+  }
+  // Remove the temporary maintenance cache(s).
   const maintenanceCaches=(await caches.keys()).filter(name=>name.startsWith('mej-maintenance-'));
   let deletedMaintenanceCache=false;
   for(const name of maintenanceCaches){
@@ -121,7 +126,7 @@ self.addEventListener('fetch',event=>{
    }catch(_){}
    finally{clearTimeout(timeout)}
    return (await cache.match(request,{ignoreSearch:true})) ||
-     (await caches.match(request,{ignoreSearch:true})) || Response.error();
+     Response.error();
   })());
   return;
  }
@@ -234,7 +239,7 @@ self.addEventListener('fetch',event=>{
    if(isMain){
     const cache=await caches.open(CACHE);
     const prior=await cache.match('./index.html') ||
-      await caches.match(new URL('./index.html',self.location.href),{ignoreSearch:true});
+      await cache.match(new URL('./index.html',self.location.href),{ignoreSearch:true});
     // Do not strand installed Android PWAs on their OS splash while a
     // slow connection waits indefinitely. Network refresh is bounded.
     const controller=new AbortController();
@@ -250,10 +255,16 @@ self.addEventListener('fetch',event=>{
     };
     // Give the latest deployed build a short chance, then open the
     // already installed shell instead of leaving the OS splash visible.
-    const timeout=new Promise(resolve=>setTimeout(()=>{controller.abort();resolve(null)},prior?1800:4500));
-    return (await Promise.race([refresh(),timeout])) ||
+    // When a saved copy exists, a slow download is NOT cancelled: it keeps going in the
+    // background and replaces the saved copy, so the next open is fresh instead of old again.
+    const refreshing=refresh();
+    event.waitUntil(refreshing.catch(()=>{}));
+    const hardStop=setTimeout(()=>controller.abort(),prior?30000:4500);
+    refreshing.finally(()=>clearTimeout(hardStop)).catch(()=>{});
+    const timeout=new Promise(resolve=>setTimeout(()=>{resolve(null)},prior?1800:4500));
+    return (await Promise.race([refreshing,timeout])) ||
       prior ||
-      await caches.match(new URL('./index.html',self.location.href),{ignoreSearch:true}) ||
+      await cache.match(new URL('./index.html',self.location.href),{ignoreSearch:true}) ||
       Response.error();
    }
    const pageCache=cacheKey?await caches.open(CACHE):null;
@@ -273,10 +284,13 @@ self.addEventListener('fetch',event=>{
   })());
   return;
  }
- event.respondWith(caches.match(request,{ignoreSearch:true}).then(async cached=>{
+ event.respondWith((async()=>{
+  // Look only in the current release cache, never in older ones.
+  const current=await caches.open(CACHE);
+  const cached=await current.match(request,{ignoreSearch:true});
   if(cached)return cached;
   const response=await fetch(request);
-  if(response.ok){try{await(await caches.open(CACHE)).put(request,response.clone())}catch(_){}}
+  if(response.ok){try{await current.put(request,response.clone())}catch(_){}}
   return response;
- }));
+ })());
 });

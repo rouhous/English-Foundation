@@ -78,7 +78,11 @@
     const app=document.getElementById('app'),portrait=phone.matches;
     app.innerHTML='<div class="sea-scene sea-chart"><img class="sea-art" alt="خريطة التعلّم البحرية"><div class="sea-water" aria-hidden="true"></div><div class="sea-wildlife" aria-hidden="true"><i class="sea-turtle"></i><i class="sea-fish"></i></div><div class="sea-boat" aria-hidden="true"><img alt="" src="'+base+'boat.webp"></div></div>';
     const scene=app.querySelector('.sea-chart'),boat=scene.querySelector('.sea-boat');
-    scene.querySelector('.sea-art').src=base+(portrait?'phone':'desktop')+'.webp';
+    const art=scene.querySelector('.sea-art'),artUrl=base+(portrait?'phone':'desktop')+'.webp';
+    // If the picture arrives empty (stale or broken saved copy), ask the network once more.
+    art.onerror=()=>{art.onerror=null;art.src=artUrl+'?retry='+Date.now()};
+    art.onload=()=>{if(!art.naturalWidth&&!/retry=/.test(art.src))art.onerror()};
+    art.src=artUrl;
     function place([x,y]){boat.style.left=x+'%';boat.style.top=y+'%'}
     function dock(n) {
       place(boatPosition(n, portrait));

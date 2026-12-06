@@ -22,7 +22,7 @@ button:disabled{opacity:.5;cursor:wait}button:focus-visible,select:focus-visible
 .skill{border:1px solid #d6e7f0;border-radius:12px;padding:13px;background:#faffff}.skill .top{display:flex;gap:12px;justify-content:space-between;font-size:13px;font-weight:750}.skill .track{height:9px;background:#e2eff7;overflow:hidden;border-radius:9px;margin:10px 0 7px}.skill .fill{background:linear-gradient(90deg,#0d84ba,#0ba7ad);height:100%;display:block;border-radius:9px}.skill small{color:var(--muted)}
 .tableScroll{overflow-x:auto;max-width:100%;border:1px solid #e2ecf4;border-radius:11px;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;min-width:790px;font-size:13px}th{background:#e8f5fd;color:#07446e;text-align:right;padding:11px;white-space:nowrap}td{border-top:1px solid #e3edf6;padding:11px;vertical-align:top}tbody tr:nth-child(even){background:#f9fcff}td strong{color:#07518b}
-.questionText{max-width:440px;min-width:150px;white-space:normal;direction:auto;font-size:13px;line-height:1.55}
+.questionText{max-width:440px;min-width:150px;white-space:normal;unicode-bidi:plaintext;text-align:start;font-size:13px;line-height:1.55}
 .badge{display:inline-flex;border-radius:6px;background:#fdf0d7;color:#815618;padding:3px 7px;font-size:11px;font-weight:750}.badge.ok{background:#e4f5ed;color:#24774c}.badge.neutral{background:#edf3f8;color:#536d83}
 #message[hidden],#content[hidden],#ownerScopes[hidden]{display:none!important}#message{font-size:14px;font-weight:700;line-height:2}
 #message.error{color:#a12020}.small{font-size:12px}.rowTitle{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -180,7 +180,7 @@ function renderQuestions(entries,reports){
  $('itemsCount').textContent=entries.length+' أسئلة لها أخطاء';
  for(const item of entries.slice(0,max)){
   const row=el('tr'),description=el('td','');
-  description.append(el('strong','',item.id),el('div','questionText',item.prompt));
+  description.append(el('strong','',item.id),(()=>{const q=el('div','questionText',item.prompt);q.setAttribute('dir','auto');return q})());
   const status=item.repeated>=1?el('span','badge',item.repeated+' حالة تكرار'):el('span','badge neutral','خطأ واحد لكل طالب');
   const state=el('td','');
   state.append(el('span','badge '+(item.unresolvedStudents?'':'ok'),statusFor(item)));

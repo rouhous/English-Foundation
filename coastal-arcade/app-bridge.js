@@ -19,6 +19,7 @@ function mejBadgeFallback(img){
  s.setAttribute('aria-hidden','true');
  img.replaceWith(s);
 }
+window.mejBadgeFallback=mejBadgeFallback;
 if(!document.getElementById('mej-badge-initial-style')){
  const st=document.createElement('style');st.id='mej-badge-initial-style';
  st.textContent='.mej-coastal-medal .mej-badge-initial{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:linear-gradient(160deg,#0b57a4,#06316d);color:#ffe08a;font-size:26px;font-weight:900;border:2px solid #59c9ff;box-shadow:inset 0 2px 10px #ffffff33}';

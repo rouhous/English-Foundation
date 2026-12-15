@@ -9,6 +9,21 @@ function ownerPreview(){
 }
 function count(stage){try{return Math.max(0,Math.min(200,Number(countMaster(stage,active()))||0))}catch(_){return 0}}
 function safe(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* Badge art missing? never show a broken image: swap it for a coloured circle with the first letter. */
+function mejBadgeFallback(img){
+ if(!img||img.dataset.fell==='1')return;
+ img.dataset.fell='1';
+ const s=document.createElement('span');
+ s.className='mej-badge-initial';
+ s.textContent=img.dataset.i||'•';
+ s.setAttribute('aria-hidden','true');
+ img.replaceWith(s);
+}
+if(!document.getElementById('mej-badge-initial-style')){
+ const st=document.createElement('style');st.id='mej-badge-initial-style';
+ st.textContent='.mej-coastal-medal .mej-badge-initial{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:linear-gradient(160deg,#0b57a4,#06316d);color:#ffe08a;font-size:26px;font-weight:900;border:2px solid #59c9ff;box-shadow:inset 0 2px 10px #ffffff33}';
+ document.head.appendChild(st);
+}
 function repaint(){
  const grid=document.querySelector('#app .j23-badge-grid');if(!grid)return;const role=ownerPreview()?'owner':'student';if(grid.dataset.coastalReady==='yes'&&grid.dataset.coastalAccess===role)return;
  if(typeof active!=='function'||typeof currentIsland!=='function')return;
@@ -18,7 +33,7 @@ function repaint(){
  if(intro)intro.remove();
  const h=document.querySelector('#app .j23-badges h2');if(h)h.textContent=admin?'🏅 معاينة الشارات · 10/10':'🏅 شاراتي · '+opened+'/10';
  const note=document.querySelector('#app .j23-badges .j23-heading p');if(note)note.hidden=true;
- grid.innerHTML=places.map(([ar,en],i)=>{const n=i+1,yes=n<=opened;return '<button type="button" class="j23-medal mej-coastal-medal '+(yes?'unlocked':'locked')+'" '+(yes?'':'disabled')+' onclick="mejCoastalOpen('+stage+','+n+')" aria-label="'+(yes?'افتح ':'مقفلة ')+safe(ar)+'"><img alt="'+safe(ar)+'" loading="lazy" src="'+badgeRoot+'coast-'+String(n).padStart(2,'0')+'.webp"><strong>'+safe(ar)+'</strong><small lang="en">'+safe(en)+'</small><small>'+n*20+'/200 ⭐</small></button>'}).join('');
+ grid.innerHTML=places.map(([ar,en],i)=>{const n=i+1,yes=n<=opened;return '<button type="button" class="j23-medal mej-coastal-medal '+(yes?'unlocked':'locked')+'" '+(yes?'':'disabled')+' onclick="mejCoastalOpen('+stage+','+n+')" aria-label="'+(yes?'افتح ':'مقفلة ')+safe(ar)+'"><img alt="" loading="lazy" data-i="'+safe(ar.charAt(0))+'" onerror="mejBadgeFallback(this)" src="'+badgeRoot+'coast-'+String(n).padStart(2,'0')+'.webp"><strong>'+safe(ar)+'</strong><small lang="en">'+safe(en)+'</small><small>'+n*20+'/200 ⭐</small></button>'}).join('');
  compactJourney();
 }
 

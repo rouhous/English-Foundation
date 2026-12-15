@@ -352,10 +352,10 @@ saveProfileModal=async function(isNew){
  if(fresh&&msg&&msg.firstChild){msg.firstChild.textContent=savingText;try{msg.scrollIntoView({block:'nearest'})}catch(_){}}
  try{
   if(fresh){
-   if(!recover&&parts.some(s=>!s)){
+   if(!recover&&(!parts[0]||!parts[3])){
     const found=teacherCode&&grade!=='other'&&await account('check',data);
     if(found?.alreadyRegistered)throw Error('ALREADY_REGISTERED');
-    error('أكمل خانات الاسم الأربع.');return;
+    error('أكمل الاسم الأول واسم العائلة.');return;
    }
    const id=p.id;Object.assign(p,{name,grade,teacherCode,className:grade+(section?'_'+section:''),school:modal.querySelector('#studentSchool').value.trim(),nameParts:parts});
    let r;

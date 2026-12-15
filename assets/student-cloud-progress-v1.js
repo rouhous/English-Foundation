@@ -295,9 +295,9 @@ async function issue(p){
 openProfile=function(isNew=false){
  if(pending()&&startRequired())return;
  oldProfile(isNew);const modal=document.querySelector('#journeyModal'),p=active(),fresh=isNew||!p.name;
- const orig=modal.querySelector('#studentName');orig.parentElement.hidden=true;orig.parentElement.style.display='none';
+ const orig=modal.querySelector('#studentName');{const _wrap=orig.parentElement,_box=document.createElement('div');_box.hidden=true;_box.style.cssText='display:none!important';_box.appendChild(orig);modal.appendChild(_box);_wrap.remove();}
  const parts=fresh?[]:(p.nameParts||p.name.trim().split(/\s+/));if(parts.length>4)parts.splice(3,parts.length-3,parts.slice(3).join(' '));
- labels.forEach((label,i)=>{const field=document.createElement('label');field.className='field';field.textContent=label+(fresh?' *':i===3?' (اختياري)':'');const input=document.createElement('input');input.dataset.namePart=i;input.maxLength=30;input.required=fresh;input.value=parts[i]||'';field.append(input);orig.parentElement.before(field)});
+ labels.forEach((label,i)=>{const _req=(i===0||i===3);const field=document.createElement('label');field.className='field';field.textContent=label+(_req?' *':' (اختياري)');const input=document.createElement('input');input.dataset.namePart=i;input.maxLength=30;input.required=_req;input.value=parts[i]||'';field.append(input);orig.parentElement.before(field)});
  const entry=modal.querySelector('#ee-recovery-entry');const panel=document.createElement('div');panel.setAttribute('role','status');panel.className='notice blue';entry.replaceWith(panel);
  if(fresh){
   const recovery=document.createElement('input');recovery.id='studentRecoveryCode';recovery.placeholder='رمز الطالب (6 أرقام أو الرمز القديم)';recovery.dir='ltr';recovery.inputMode='text';recovery.autocomplete='off';recovery.maxLength=29;recovery.hidden=true;

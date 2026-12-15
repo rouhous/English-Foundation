@@ -1869,7 +1869,7 @@ function copyJourneyDiagnostics(){const p=active();const info=[
  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(info).then(()=>toast('تم نسخ تفاصيل التشخيص'),()=>toast('تعذر النسخ: قد يحتاج المتصفح إلى HTTPS'));}
  else{const a=document.createElement('textarea');a.value=info;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('تم نسخ تفاصيل التشخيص')}catch(e){toast('النسخ غير متاح')}a.remove()}
 }
-function openProfile(isNew=false){let p=active();let item=isNew?{name:'',grade:'',school:'',className:'',teacherCode:''}:p;const modal=document.createElement('div');modal.className='journey-modal';modal.id='journeyModal';modal.innerHTML=`<div class="journey-modal-inner" role="dialog" aria-modal="true" aria-label="بيانات الطالب"><div class="journey-topline"><h2>👤 ${isNew?'مستخدم جديد':'تعديل بيانات الطالب'}</h2><button class="btn light small" onclick="closeProfile()">✕</button></div><div class="grid"><div class="field"><label>اسم الطالب</label><input id="studentName" maxlength="70" value="${esc(item.name)}" placeholder="الاسم الكامل"></div><div class="field"><label>الصف</label><select id="studentGrade"><option value="">اختر الصف</option>${Array.from({length:12},(_,i)=>i+1).map(g=>`<option value="${g}" ${String(item.grade)===String(g)?'selected':''}>الصف ${g}</option>`).join('')}<option value="other" ${item.grade==='other'?'selected':''}>تأسيس / مرحلة أخرى</option></select></div><div class="field"><label>المدرسة</label><input id="studentSchool" maxlength="100" value="${esc(window.__MEJ_ACCESS_ROLE==='student'?(localStorage.getItem('MEJ_VERIFIED_SCHOOL_NAME_V1')||item.school||''):(item.school||''))}" placeholder="سيحدد تلقائيا عند ارتباط الطالب بالمعلم"></div><div class="field"><label>القسم (اختياري) • Class section</label><input id="studentSection" type="number" min="1" max="999" step="1" inputmode="numeric" maxlength="3" value="${esc((String(item.className||'').match(/^[0-9]{1,2}_([1-9][0-9]{0,2})$/)||[])[1]||(String(item.className||'').match(/^([1-9][0-9]{0,2})$/)&&String(item.className)!==String(item.grade)?String(item.className):''))}" placeholder="مثال: 1 أو 2 — اتركه فارغًا بدون قسم"><small>مثال: الصف 12 والقسم 1 ⟵ 12_1. القسم غير إلزامي.</small></div><div class="field"><label>رمز المعلم (اختياري)</label><input id="teacherCode" maxlength="6" pattern="[0-9٠-٩]{6}" inputmode="numeric" type="text" placeholder="6 أرقام، اختياري للتفعيل الكامل" autocomplete="off" value="${esc(item.teacherCode||'')}"></div></div><div class="actions"><button class="btn mint" onclick="saveProfileModal(${isNew})">💾 حفظ</button><button class="btn light" onclick="closeProfile()">إلغاء</button></div><button id="ee-recovery-entry" type="button" onclick="window.eeOpenRecoveryDialog&&window.eeOpenRecoveryDialog()" aria-label="حفظ واسترجاع التقدم">🔐 حفظ واسترجاع التقدم</button></div>`;modal.addEventListener('click',e=>{if(e.target===modal)closeProfile()});document.body.appendChild(modal);
+function openProfile(isNew=false){let p=active();let item=isNew?{name:'',grade:'',school:'',className:'',teacherCode:''}:p;const modal=document.createElement('div');modal.className='journey-modal';modal.id='journeyModal';modal.innerHTML=`<div class="journey-modal-inner" role="dialog" aria-modal="true" aria-label="بيانات الطالب"><div class="journey-topline"><h2>👤 ${isNew?'مستخدم جديد':'تعديل بيانات الطالب'}</h2><button class="btn light small" onclick="closeProfile()">✕</button></div><div class="grid"><div class="field"><label>اسم الطالب</label><input id="studentName" maxlength="70" value="${esc(item.name)}" placeholder="الاسم الكامل"></div><div class="field"><label>الصف</label><select id="studentGrade"><option value="">اختر الصف</option>${Array.from({length:12},(_,i)=>i+1).map(g=>`<option value="${g}" ${String(item.grade)===String(g)?'selected':''}>الصف ${g}</option>`).join('')}<option value="other" ${item.grade==='other'?'selected':''}>تأسيس / مرحلة أخرى</option></select></div><div class="field"><label>المدرسة</label><input id="studentSchool" maxlength="100" value="${esc(window.__MEJ_ACCESS_ROLE==='student'?(localStorage.getItem('MEJ_VERIFIED_SCHOOL_NAME_V1')||item.school||''):(item.school||''))}" placeholder="سيحدد تلقائيا عند ارتباط الطالب بالمعلم"></div><div class="field"><label>القسم (اختياري) • Class section</label><input id="studentSection" type="number" min="1" max="999" step="1" inputmode="numeric" maxlength="3" value="${esc((String(item.className||'').match(/^[0-9]{1,2}_([1-9][0-9]{0,2})$/)||[])[1]||(String(item.className||'').match(/^([1-9][0-9]{0,2})$/)&&String(item.className)!==String(item.grade)?String(item.className):''))}" placeholder="مثال: 1 أو 2 — اتركه فارغًا بدون قسم"><small>مثال: الصف 12 والقسم 1 ⟵ 12_1. القسم غير إلزامي.</small></div><div class="field"><label>رمز المعلم (اختياري)</label><input id="teacherCode" maxlength="6" pattern="[0-9٠-٩]{6}" inputmode="numeric" type="text" placeholder="6 أرقام، اختياري للتفعيل الكامل" autocomplete="off" value="${esc(item.teacherCode||'')}"><small>الرمز الذي استلمته من معلمك</small></div></div><div class="actions"><button class="btn mint" onclick="saveProfileModal(${isNew})">💾 حفظ</button><button class="btn light" onclick="closeProfile()">إلغاء</button></div><button id="ee-recovery-entry" type="button" onclick="window.eeOpenRecoveryDialog&&window.eeOpenRecoveryDialog()" aria-label="حفظ واسترجاع التقدم">🔐 حفظ واسترجاع التقدم</button></div>`;modal.addEventListener('click',e=>{if(e.target===modal)closeProfile()});document.body.appendChild(modal);
 /* MEJ_VERIFIED_SCHOOL_PROFILE_20261106 */
 if(window.__MEJ_ACCESS_ROLE==='student'&&!isNew){
  const schoolInput=document.getElementById('studentSchool');
@@ -1914,44 +1914,7 @@ document.getElementById('app').innerHTML=`<div class="journey-dashboard journey-
 <section class="j23-panel j23-history"><h2>📒 جواز سفر الجزر</h2><div class="journey-history">${Array.from({length:13},(_,i)=>i).filter(i=>permitted(i)).map(i=>{let n=islandBadges(i,p).filter(x=>x.earned).length;return `<div>🏝️ ${esc(LV[i][0])}<br>🏅 ${n}/10 · ${stageStars(i,p)}/50 <button class="btn light small" onclick="chooseIsland(${i})">زيارة</button></div>`}).join('')}</div></section>
 </div>`}
 function chooseIsland(g){if(!checkAccess(g))return;active().journeyIsland=g;persist(false);route('journey')}
-// MEJ_PER_TEACHER_100_SEATS_V2
-// An input is attached only to student-registration views; never to existing
-// profiles or the teacher code that routes student reports.
-function mejAttachTeacherInvitation(){
- const name=document.getElementById('studentName');
- if(!name||document.getElementById('mejTeacherInviteInput'))return;
- const wrapper=document.createElement('div');
- wrapper.className='field mej-teacher-invite';
- wrapper.style.cssText='margin:10px 0';
- const title=document.createElement('label');
- title.htmlFor='mejTeacherInviteInput';
- title.textContent='رمز الانضمام الذي استلمته من معلمك';
- const input=document.createElement('input');
- input.id='mejTeacherInviteInput';
- input.maxLength=48;
- input.placeholder='رمز الانضمام';
- input.autocomplete='off';
- input.autocapitalize='off';
- input.spellcheck=false;
- input.style.cssText='width:100%;max-width:100%;direction:ltr;text-align:left';
- wrapper.append(title,input);
- name.closest('.field')?.insertAdjacentElement('afterend',wrapper);
-}
-let mejInviteQueued=false;
-function mejScheduleTeacherInvite(){
- if(mejInviteQueued)return;
- mejInviteQueued=true;
- queueMicrotask(()=>{mejInviteQueued=false;mejAttachTeacherInvitation()});
-}
-if(document.readyState==='loading')
- document.addEventListener('DOMContentLoaded',()=>{
-  mejAttachTeacherInvitation();
-  new MutationObserver(mejScheduleTeacherInvite).observe(document.body,{childList:true,subtree:true});
- },{once:true});
-else {
- mejAttachTeacherInvitation();
- new MutationObserver(mejScheduleTeacherInvite).observe(document.body,{childList:true,subtree:true});
-}
+/* MEJ_PER_TEACHER_100_SEATS_V2: the duplicate teacher-invite field was removed — one teacher-code field only (15 Dec 2026). */
 // MEJ_PILOT_CAPACITY_STUDENT_GATE_V1
 const MEJ_PILOT_STATUS_URL='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-pilot-status';
 const MEJ_PILOT_REGISTER_URL='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-pilot-register';

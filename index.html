@@ -3171,4 +3171,49 @@ mejRankingBadgeObserver.observe(document.getElementById('app'),{subtree:true,chi
 #app .souq-room-art{display:none!important;height:0!important}
 #app .souq-room-header{padding-bottom:6px!important}
 </style>
+
+<style id="mej-companion-optional-style">
+/* المرافق وألعابه: مخفي افتراضيًا من جميع الصفحات، ويظهر فقط إذا فعّله المستخدم وفي سياق النشاط. */
+html:not(.mej-comp-on) [class*="mej-c-"],
+html:not(.mej-comp-on) [class*="mej-comp"],
+html:not(.mej-comp-on) .mej-companion,
+html:not(.mej-comp-on) #mejCompanion,
+html:not(.mej-comp-on) .mej-companion-root{display:none!important}
+html.mej-comp-on body:not(.mej-quiz) [class*="mej-c-"],
+html.mej-comp-on body:not(.mej-quiz) [class*="mej-comp"],
+html.mej-comp-on body:not(.mej-quiz) .mej-companion,
+html.mej-comp-on body:not(.mej-quiz) #mejCompanion,
+html.mej-comp-on body:not(.mej-quiz) .mej-companion-root{display:none!important}
+</style>
+<script id="mej-companion-optional">
+/* «المرافق» صار اختياريًا: مفتاح في الإعدادات (مغلق افتراضيًا)، ولا يظهر إلا أثناء حل الأنشطة. */
+(function(){
+  var KEY='MEJ_COMPANION_ON_V1';
+  function on(){ try{return localStorage.getItem(KEY)==='1';}catch(e){return false;} }
+  function apply(){
+    document.documentElement.classList.toggle('mej-comp-on', on());
+    document.body.classList.toggle('mej-quiz', !!document.querySelector('#app .quiz'));
+  }
+  function injectToggle(){
+    var inner=document.querySelector('#journeySettingsModal .journey-modal-inner');
+    if(!inner||document.getElementById('mej-comp-toggle-card'))return;
+    var d=document.createElement('details'); d.className='mej-acc'; d.id='mej-comp-toggle-card';
+    var s=document.createElement('summary'); s.textContent='🧒 المرافق والألعاب';
+    var body=document.createElement('div'); body.className='mej-acc-body';
+    body.innerHTML='<label style="display:flex;gap:8px;align-items:center;font-weight:800;margin:8px 0">'
+      +'<input type="checkbox" id="mej-comp-toggle" style="width:20px;height:20px"><span>إظهار المرافق أثناء الأنشطة</span></label>'
+      +'<p class="caption">مغلق افتراضيًا: المرافق وألعابه لا يظهرون في الصفحات. عند التفعيل يظهر فقط أثناء حل الأنشطة — تعزيز عند الإجابة الصحيحة وشرح عند الخطأ.</p>';
+    d.appendChild(s); d.appendChild(body);
+    inner.appendChild(d);
+    var box=body.querySelector('#mej-comp-toggle');
+    box.checked=on();
+    box.addEventListener('change',function(){
+      try{localStorage.setItem(KEY,box.checked?'1':'0');}catch(e){}
+      apply();
+    });
+  }
+  new MutationObserver(function(){ injectToggle(); apply(); }).observe(document.body,{childList:true,subtree:true});
+  apply();
+})();
+</script>
 </body></html>

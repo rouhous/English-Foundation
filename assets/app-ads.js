@@ -5,6 +5,7 @@
      1) الإعدادات (نافذة #journeySettingsModal)
      2) شاشة «أراجع كلماتي» والشارات (#mejDailyReview ظاهرة على الشاشة)
      3) شاشة النتيجة بعد تمرين (#app .card.quiz.center)
+     4) صفحة التشخيص، صفحة اللعب (المحطات/خريطة التعلم)، صفحة المهارات
 
    ممنوع: داخل الدرس، داخل الألعاب، فوق خريطة الجزيرة، داخل الورقة،
    أثناء الاختبار، أثناء المراجعة — وأي شيت/نافذة أخرى.
@@ -16,7 +17,7 @@
   if (!A || typeof A.setBanner !== 'function') return;
 
   var PERSONALIZED_KEY = 'MEJ_ADS_PERSONALIZED_V1';
-  var ALLOWED = { settings: 1, review: 1, result: 1 };
+  var ALLOWED = { settings: 1, review: 1, result: 1, diagnostic: 1, levels: 1, skills: 1 };
   var lastState = 'init';
   var timer = null;
 
@@ -37,6 +38,9 @@
       if (d.querySelector('#app .card.quiz.center')) return 'result';
       var panel = d.getElementById('mejDailyReview');
       if (panel && visibleFraction(panel) >= 0.25) return 'review';
+      var nav = d.querySelector('.navbutton.active');
+      var r = nav && nav.dataset ? nav.dataset.route : '';
+      if (r === 'diagnostic' || r === 'skills' || r === 'levels') return r;
       return null;
     } catch (e) {
       return null;
@@ -64,6 +68,7 @@
     var card = d.createElement('div');
     card.className = 'card';
     card.id = 'mej-ad-settings-card';
+    card.setAttribute('data-mej-acc', '1');
     card.style.cssText = 'margin:12px 0;padding:14px';
     card.innerHTML =
       '<h3>📢 إعدادات الإعلانات</h3>' +
@@ -84,6 +89,15 @@
       status(box.checked ? 'الإعلانات المخصّصة مفعّلة.' : 'الإعلانات غير مخصّصة.');
     });
     status(readPersonalized() ? 'الإعلانات المخصّصة مفعّلة.' : 'الإعلانات غير مخصّصة.');
+    var diag = card.querySelector('#mej-ads-status');
+    var refresh = document.createElement('button');
+    refresh.type = 'button'; refresh.className = 'btn light';
+    refresh.textContent = '🔄 حالة الإعلانات';
+    refresh.style.marginTop = '6px';
+    refresh.addEventListener('click', function () {
+      try { diag.textContent = 'الحالة: ' + A.status(); } catch (e) { diag.textContent = 'تعذر قراءة الحالة'; }
+    });
+    card.querySelector('.actions').appendChild(refresh);
   }
 
   function status(msg) {

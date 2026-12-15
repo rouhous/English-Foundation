@@ -1,50 +1,102 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <style id="mej-owner-gate-style">html{visibility:hidden!important}</style>
+<noscript><style>html{visibility:visible!important}</style></noscript>
+<script id="mej-owner-gate-failsafe">
+/* MEJ_OWNER_GATE_FAILSAFE_20261215
+   The document is hidden until the access gate below resolves. This failsafe makes
+   sure nothing can leave it hidden: an uncaught script error, a gate that cannot run,
+   or a hung request reveals the page instead of a permanent blank screen. */
+(function(){
+ 'use strict';
+ var revealed=false;
+ function reveal(){
+   if(revealed)return;
+   revealed=true;
+   try{var el=document.getElementById('mej-owner-gate-style');if(el&&el.parentNode){el.parentNode.removeChild(el);}}catch(e){}
+   try{document.documentElement.style.setProperty('visibility','visible','important');}catch(e){}
+ }
+ window.__MEJ_GATE_REVEAL=reveal;
+ try{
+   window.addEventListener('error',function(ev){
+     if(ev&&ev.target&&ev.target!==window&&ev.target.tagName){return;}
+     reveal();
+   },true);
+ }catch(e){}
+ try{setTimeout(reveal,8000);}catch(e){}
+})();
+</script>
 <script id="mej-owner-only-gate">
 /* MEJ_FREEMIUM_PUBLIC_THREE_STAGES_20261107 */
 (function(){
  'use strict';
- const OWNER='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-owner-verify';
- const LICENSE='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-license';
- const owner=sessionStorage.getItem('MEJ_OWNER_ACCESS_V1');
- const student=localStorage.getItem('MEJ_STUDENT_ACCESS_V1');
+ var OWNER='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-owner-verify';
+ var LICENSE='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-license';
+ var DEADLINE_MS=6000;
+ var reveal=(typeof window.__MEJ_GATE_REVEAL==='function')?window.__MEJ_GATE_REVEAL:function(){
+   try{var el=document.getElementById('mej-owner-gate-style');if(el&&el.parentNode){el.parentNode.removeChild(el);}}catch(e){}
+ };
+ var readStore=function(kind,key){
+   try{var st=window[kind];if(!st)return null;return st.getItem(key);}catch(e){return null;}
+ };
+ var clearStore=function(kind,key){try{var st=window[kind];if(st){st.removeItem(key);}}catch(e){}};
+ var writeStore=function(kind,key,value){try{var st=window[kind];if(st){st.setItem(key,value);}}catch(e){}};
+ var deadline=(new Date()).getTime()+DEADLINE_MS;
+ var remaining=function(){var r=deadline-(new Date()).getTime();return r>0?r:0;};
+ var ask=function(url,options){
+   return new Promise(function(resolve){
+     var settled=false;
+     var finish=function(v){if(settled)return;settled=true;resolve(v);};
+     try{setTimeout(function(){finish(null);},remaining());}catch(e){}
+     if(typeof fetch!=='function'){finish(null);return;}
+     try{
+       if(typeof AbortController==='function'){
+         var ctrl=new AbortController();
+         options.signal=ctrl.signal;
+         setTimeout(function(){try{ctrl.abort();}catch(e){}},remaining());
+       }
+     }catch(e){}
+     try{
+       fetch(url,options).then(function(r){
+         return r.json().then(function(d){return {r:r,d:d};},function(){return {r:r,d:null};});
+       }).then(finish,function(){finish(null);});
+     }catch(e){finish(null);}
+   });
+ };
+ var owner=readStore('sessionStorage','MEJ_OWNER_ACCESS_V1');
+ var student=readStore('localStorage','MEJ_STUDENT_ACCESS_V1');
  window.__MEJ_ACCESS_ROLE='public';
- const reveal=()=>document.getElementById('mej-owner-gate-style')?.remove();
- const allowed=(role,data)=>{
+ var allowed=function(role,data){
    window.__MEJ_ACCESS_ROLE=role;
-   if(role==='owner'){window.__MEJ_OWNER_VERIFIED_SESSION=true;window.dispatchEvent(new Event('mej-owner-verified'));}
-   if(role==='student'&&typeof data?.schoolName==='string'){
-      localStorage.setItem('MEJ_VERIFIED_SCHOOL_NAME_V1',data.schoolName);
-      localStorage.setItem('MEJ_VERIFIED_TEACHER_LINKED_V1',data.teacherLinked===true?'1':'0');
-   }
    reveal();
- };
- const check=async()=>{
-   if(owner){
-     try{
-       const r=await fetch(OWNER,{method:'GET',mode:'cors',cache:'no-store',
-         headers:{Authorization:'Bearer '+owner},signal:AbortSignal.timeout(8500)});
-       const d=await r.json();
-       if(r.ok&&d.ok===true&&d.role==='owner'&&d.email==='rouhous@gmail.com'){allowed('owner',d);return;}
-     }catch(_){}
-     sessionStorage.removeItem('MEJ_OWNER_ACCESS_V1');
+   if(role==='owner'){
+     window.__MEJ_OWNER_VERIFIED_SESSION=true;
+     try{window.dispatchEvent(new Event('mej-owner-verified'));}catch(e){}
    }
-   if(student){
-     try{
-       const r=await fetch(LICENSE,{method:'POST',mode:'cors',cache:'no-store',
-         headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify_student',accessToken:student}),
-         signal:AbortSignal.timeout(8500)});
-       const d=await r.json();
-       if(r.ok&&d.ok===true&&d.role==='student'){allowed('student',d);return;}
-     }catch(_){
-       // Offline: preserve an existing local licence without granting elevated
-       // access until server validation; public content stays available.
-     }
+   if(role==='student'&&data&&typeof data.schoolName==='string'){
+     writeStore('localStorage','MEJ_VERIFIED_SCHOOL_NAME_V1',data.schoolName);
+     writeStore('localStorage','MEJ_VERIFIED_TEACHER_LINKED_V1',data.teacherLinked===true?'1':'0');
    }
-   allowed('public',null);
  };
- check();
+ var checkStudent=function(){
+   if(!student){allowed('public',null);return;}
+   ask(LICENSE,{method:'POST',mode:'cors',cache:'no-store',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({action:'verify_student',accessToken:student})}).then(function(res){
+     if(res&&res.r&&res.r.ok&&res.d&&res.d.ok===true&&res.d.role==='student'){allowed('student',res.d);return;}
+     allowed('public',null);
+   });
+ };
+ var check=function(){
+   if(!owner){checkStudent();return;}
+   ask(OWNER,{method:'GET',mode:'cors',cache:'no-store',
+     headers:{Authorization:'Bearer '+owner}}).then(function(res){
+     if(res&&res.r&&res.r.ok&&res.d&&res.d.ok===true&&res.d.role==='owner'&&res.d.email==='rouhous@gmail.com'){allowed('owner',res.d);return;}
+     clearStore('sessionStorage','MEJ_OWNER_ACCESS_V1');
+     checkStudent();
+   });
+ };
+ try{check();}catch(e){allowed('public',null);}
 })();
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3547ca"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" sizes="192x192" href="./icon-192.png">

@@ -72,8 +72,8 @@
     card.style.cssText = 'margin:12px 0;padding:14px';
     card.innerHTML =
       '<h3>📢 إعدادات الإعلانات</h3>' +
-      '<p class="caption">التطبيق يعرض بانر إعلاني في شاشات محدودة فقط (الإعدادات، أراجع كلماتي، شاشة النتيجة). ' +
-      'لا توجد إعلانات داخل الدروس أو الألعاب أو الاختبارات.</p>' +
+      '<p class="caption">البانر يظهر في: الإعدادات، أراجع كلماتي والشارات، شاشة النتيجة، صفحات التشخيص والمحطات والمهارات. ' +
+      'لا توجد إعلانات داخل الدرس أو داخل اللعب أو أثناء الاختبار أو المراجعة.</p>' +
       '<label style="display:flex;gap:8px;align-items:center;font-weight:800;margin:8px 0">' +
       '<input type="checkbox" id="mej-ads-personalized" style="width:20px;height:20px">' +
       '<span>السماح بالإعلانات المخصّصة</span></label>' +
@@ -89,15 +89,7 @@
       status(box.checked ? 'الإعلانات المخصّصة مفعّلة.' : 'الإعلانات غير مخصّصة.');
     });
     status(readPersonalized() ? 'الإعلانات المخصّصة مفعّلة.' : 'الإعلانات غير مخصّصة.');
-    var diag = card.querySelector('#mej-ads-status');
-    var refresh = document.createElement('button');
-    refresh.type = 'button'; refresh.className = 'btn light';
-    refresh.textContent = '🔄 حالة الإعلانات';
-    refresh.style.marginTop = '6px';
-    refresh.addEventListener('click', function () {
-      try { diag.textContent = 'الحالة: ' + A.status(); } catch (e) { diag.textContent = 'تعذر قراءة الحالة'; }
-    });
-    card.querySelector('.actions').appendChild(refresh);
+
   }
 
   function status(msg) {
@@ -111,6 +103,14 @@
     try { localStorage.setItem(PERSONALIZED_KEY, on ? '1' : '0'); } catch (e) {}
   }
 
+  function reportTop() {
+    try {
+      var el = d.querySelector('.navbar') || d.querySelector('header') || d.body;
+      if (!el) return;
+      var bg = getComputedStyle(el).backgroundColor;
+      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && A.setTopColor) A.setTopColor(bg);
+    } catch (e) {}
+  }
   w.MejAds = {
     sync: apply,
     privacy: function () { try { A.openPrivacyOptions(); } catch (e) {} },
@@ -121,7 +121,8 @@
   /* ما نبعثش إشارة «مخصّص» قبل ما تكون الموافقة موجودة — الـSDK يتولاها. */
   try { A.setPersonalized(readPersonalized()); } catch (e) {}
 
-  new MutationObserver(schedule).observe(d.body, { childList: true, subtree: true });
+  new MutationObserver(function () { schedule(); reportTop(); }).observe(d.body, { childList: true, subtree: true });
+  reportTop();
   w.addEventListener('scroll', schedule, { passive: true });
   w.addEventListener('resize', schedule);
   d.addEventListener('visibilitychange', schedule);

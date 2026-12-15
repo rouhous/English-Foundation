@@ -3,6 +3,13 @@
  * Never clear localStorage/IndexedDB or intercept remote student reports.
  */
 const CACHE='mej-journey-release-20261206-v12';
+/* Offline media: listening clips and lesson audio are cached the first time a
+   learner plays them, then served from this cache with no connection. Kept in
+   its own cache so the release cache cleanup never throws them away, and capped
+   so a phone cannot fill up with audio. */
+const MEDIA_CACHE='mej-journey-media-v1';
+const MEDIA_MAX_ENTRIES=120;
+const isOfflineMedia=path=>/\.(?:mp3|m4a|wav|ogg|opus)$/i.test(path);
 const isFreshShellAsset=path=>/(?:\/assets\/(?:student-cloud-progress-v1\.js|mej-companion-(?:art|live)-v1\.js|mej-spelling-skills-v1\.js|mej-spaced-review-v1\.js|mej-grammar-feedback-v1\.js)|teacher-dashboard-v2\.js|\/assets\/sea-map\/stations\.(?:js|css)|\/mobile-home-fix\.css|\/assets\/(?:mej-writing-skills-v1\.js|skills-souq\/(?:room\.css|index\.html))|\/coastal-arcade\/index\.html)$/.test(path);
 const CORE=['./assets/skills-souq/room.css','./assets/skills-souq/index.html','./assets/skills-souq/phone.webp','./assets/skills-souq/computer.webp','./assets/skills-souq/student.webp','./assets/sea-map/boat.webp','./assets/sea-map/castle.webp','./assets/sea-map/desktop.webp','./assets/sea-map/phone.webp','./assets/sea-map/stations.css','./assets/sea-map/stations.js','./coastal-arcade/index.html','./coastal-arcade/app-bridge.js','./coastal-arcade/quality-fixes.js','./assets/mej-sailor-host.js','./assets/mej-hidden-badges-v1.css','./hidden-objects/index.html','./hidden-objects/assets.js','./hidden-objects/photo-scenes.js','./hidden-objects/precision-v3-client.js','./hidden-objects/first-badge-practice.js','./hidden-objects/practice-region-library-a.js','./hidden-objects/practice-region-library-b.js','./hidden-objects/practice-region-library-c.js','./hidden-objects/practice-region-loader.js','./hidden-objects/museum-scene-practice-20261116.js','./hidden-objects/assets/stage04-badge03_museum.webp','./hidden-objects/airport-scene-practice-20261116.js','./hidden-objects/assets/stage08-badge05_airport.webp','./hidden-objects/generated-13-scene-practice-20261116.js','./hidden-objects/assets/base_classroom.webp','./hidden-objects/assets/variant_classroom.webp','./hidden-objects/assets/variant_souq_harbour.webp','./','./index.html','./mobile-home-fix.css','./assets/stage5-responsive.css',
  './manifest.webmanifest','./assets/mej-writing-curriculum-v3.js','./assets/mej-writing-skills-v1.js','./assets/mej-mobile-ui-v2.css','./assets/mej-companion-art-v1.js','./assets/mej-companion-live-v1.js','./assets/mej-skill-expansion-v1.js','./assets/mej-spelling-skills-v1.js','./assets/mej-spaced-review-v1.js','./assets/mej-grammar-feedback-v1.js','./assets/student-cloud-progress-v1.js','./assets/verified-offline-outbox-v1.js','./assets/verified-sync-bridge-v1.js','./icon-192.png','./icon-512.png',
@@ -107,6 +114,31 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET')return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
+ if(isOfflineMedia(url.pathname)){
+  event.respondWith((async()=>{
+   const cache=await caches.open(MEDIA_CACHE);
+   const cached=await cache.match(request);
+   if(cached)return cached;
+   try{
+    const response=await fetch(request);
+    if(response&&response.ok&&response.status===200){
+     try{
+      await cache.put(request,response.clone());
+      const keys=await cache.keys();
+      if(keys.length>MEDIA_MAX_ENTRIES){
+       for(const stale of keys.slice(0,keys.length-MEDIA_MAX_ENTRIES)){await cache.delete(stale);}
+      }
+     }catch(error){console.warn('Offline media cache write skipped:',error)}
+    }
+    return response;
+   }catch(error){
+    const fallback=await cache.match(request,{ignoreSearch:true});
+    if(fallback)return fallback;
+    return Response.error();
+   }
+  })());
+  return;
+ }
  // Staff portals and their JavaScript must always use the current network build.
  // Never serve stale reports, registration pages, or dashboard scripts from the PWA cache.
  const path=url.pathname;

@@ -40,3 +40,45 @@ $BT/apksigner sign --ks ~/keys///english.rouhous.com/ --ks-key-alias englishfoun
 
 Never commit the keystore or its password. Keep the same key for every future
 version of this package — Android refuses an update signed with a different key.
+
+---
+
+# النسخة الأوفلاين (versionCode 2 · versionName 1.1.0)
+
+المحتوى كامل داخل الحزمة، يخدم بلا نت من أول فتحة. الحزمة المنشورة: 18.59 ميغا.
+
+## كيف يشتغل
+- الموقع كامل ينحط في `assets/www/` (الصفحة الرئيسية + 21 ملف صور الدروس + كل الصفحات).
+- `MainActivity` يعترض الطلبات عبر `shouldInterceptRequest` ويخدمها من `assets/www` على أصل وهمي
+  `https://appassets.androidplatform.net` (بلا androidx، بلا WebViewAssetLoader). أصل https لازم باش
+  `localStorage` و`crypto.subtle` وCORS يخدموا كيما في الموقع.
+- كل طلب لهوست `appassets.androidplatform.net` أو `english.rouhous.com` يتقرا من الحزمة؛ الباقي
+  (Supabase للترخيص والتقدّم) يمرّ للشبكة.
+- الطلبات بلا امتداد ترجع `index.html` (نفس سلوك الموقع).
+- تسجيل الـService Worker يتعطّل في النسخة المدمجة باش ما يخزّن المحتوى مرة ثانية في الجهاز.
+
+## تحضير `assets/www` من الموقع
+1. خُذ قائمة `CORE` من `https://english.rouhous.com/sw.js` (62 مسار) + كل ملف مشار إليه في الصفحات.
+2. رتّب الملفات: احذف نسخ الـSPA fallback الزايدة (أي ملف محتواه نفس `index.html`).
+3. أعد ترميز الصور الداخلية (base64 في JS/HTML) إلى WebP بجودة 78، والملفات `.webp` المستقلة كذلك،
+   و`mej-user-voyage.png` تحوّل إلى `.webp` مع تبديل المرجع.
+4. احذف `assets/background PC.png` (خلفية ديسكتوب فقط) وعطّل قاعدتها في CSS — الخلفية ترجع للون `#0876c9`.
+
+## البناء
+نفس الأوامر فوق، مع إضافة المجلد قبل التوقيع:
+
+```sh
+cp build/app.apk build/unsigned.apk
+zip -q -r -9 build/unsigned.apk assets          # من جذر المشروع، فيه assets/www
+cp build/dex/classes.dex . && zip -q build/unsigned.apk classes.dex && rm -f classes.dex
+$BT/zipalign -p -f 4 build/unsigned.apk build/aligned.apk
+$BT/apksigner sign --ks <keystore> --ks-key-alias englishfoundation \
+  --ks-pass file:<pw-file> --key-pass file:<pw-file> --out <out>.apk build/aligned.apk
+```
+
+ملاحظة: ملف كلمة السر لازم يكون **سطرين** (كلمة المخزن + كلمة المفتاح)، وإلا apksigner يفشل بـ"end of file reached".
+
+## المفتاح
+- Keystore: `englishfoundation-release.jks` — alias `englishfoundation`
+- SHA-256: `ff4142d6fb8efbde374d4518394857bcbcc57db7eec7831f9e6244ee4cec064e`
+- المفتاح وكلمة السر **ما يدخلوش الريبو**. كل تحديث لازم بنفس المفتاح، وversionCode يزيد.

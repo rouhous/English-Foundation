@@ -96,7 +96,8 @@
   }
 
   function render(s) {
-    const st = s.state || {};
+    let st = s.state || {};
+    if (!st.activated && isAdmin) st = { activated: true, owner: true, teacher_name: s.name, license_type: 'owner_unlimited', students: null, used: 0, has_code: false };
     if (st.activated) { renderActive(st, s); show('vActive'); if (isAdmin) loadAdmin('pending'); return; }
     if (s.code) { renderCode(s.code); show('vCode'); if (isAdmin) loadAdmin('pending'); return; }
     const reqs = s.requests || [];

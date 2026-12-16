@@ -328,6 +328,200 @@ function renderList(students){
  renderLevelComparison(shown);
 }
 const examResultsAPI='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-exam-results';
+const diagnosticsAPI='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-learning-reports';
+/* MEJ_WEAKNESS_SCREEN_20261216
+ * Per-student weaknesses for the teacher, built only from what the app already
+ * stores: the per-question wrong/correct counts the student device syncs (read
+ * back through the diagnostics endpoint), the roster totals, and the student's
+ * My Exams results. Skill names are the app's own five (MEJ_SKILL_LABELS) and
+ * the question-to-skill map is the app's own MEJ_TYPE_SKILL, so no invented
+ * categories. When the recorded evidence is too thin the screen says so instead
+ * of ranking skills.
+ */
+const SKILL_ORDER=[['listening','الاستماع'],['reading','القراءة'],['writing','الكتابة'],['vocabulary','المفردات'],['grammar','القواعد']];
+const TYPE_SKILL={'Listening':'listening','Phonics':'listening','Blend':'listening','Reading':'reading','Spelling':'writing','Writing':'writing','Vocabulary':'vocabulary','Match':'vocabulary','Grammar':'grammar','Order':'grammar','Writing Builder':'grammar','WritingBuilder':'grammar'};
+const TYPE_LABEL={'Listening':'الإنصات','Reading':'القراءة','Match':'ربط الكلمات بالصور','Vocabulary':'معاني المفردات','Grammar':'القواعد اللغوية','Spelling':'التهجئة والإملاء','Phonics':'الأصوات والحروف','Blend':'دمج الأصوات','Writing':'الكتابة','Writing Builder':'بناء الجمل والكتابة','Order':'ترتيب الكلمات والجمل'};
+const WEAKNESS_MIN_ATTEMPTS=10,WEAKNESS_MIN_QUESTIONS=3;
+app.diagnosticsCache=new Map();app.examCache=new Map();app.catalogPromise=null;
+function loadDiagnosticCatalog(){
+ if(!app.catalogPromise)app.catalogPromise=fetch('../assets/diagnostic-question-catalog.json?v=20261216',{cache:'no-cache'})
+  .then(response=>response.ok?response.json():{}).then(value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{})
+  .catch(()=>({}));
+ return app.catalogPromise
+}
+function studentDiagnostics(studentRef,scope){
+ const cacheKey=scope+':'+studentRef;
+ if(!app.diagnosticsCache.has(cacheKey)){
+  const request=fetch(diagnosticsAPI,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',
+   headers:{Authorization:'Bearer '+app.token,'Content-Type':'application/json'},
+   body:JSON.stringify({action:'teacher_diagnostics',scope,studentRef}),signal:AbortSignal.timeout(20000)})
+   .then(async response=>{
+    const data=await response.json();
+    if(!response.ok||data.ok!==true)throw Error(data.error||'DIAGNOSTICS_UNAVAILABLE');
+    return Array.isArray(data.reports)?data.reports:[]
+   })
+   .catch(error=>{app.diagnosticsCache.delete(cacheKey);throw error});
+  app.diagnosticsCache.set(cacheKey,request)
+ }
+ return app.diagnosticsCache.get(cacheKey)
+}
+function studentExamResults(studentRef){
+ if(!app.examCache.has(studentRef)){
+  const request=fetch(examResultsAPI,{method:'POST',credentials:'omit',cache:'no-store',
+   headers:{Authorization:'Bearer '+app.token,'Content-Type':'application/json'},
+   body:JSON.stringify({action:'teacher_results',studentRef}),signal:AbortSignal.timeout(12000)})
+   .then(async response=>{
+    const result=await response.json();
+    if(!response.ok||!result.ok)throw Error(result.error||'RESULTS_UNAVAILABLE');
+    return Array.isArray(result.results)?result.results:[]
+   })
+   .catch(error=>{app.examCache.delete(studentRef);throw error});
+  app.examCache.set(studentRef,request)
+ }
+ return app.examCache.get(studentRef)
+}
+function topEntry(map){
+ let best=null;
+ for(const [key,value] of map)if(!best||value>best[1]||(value===best[1]&&String(key)<String(best[0])))best=[key,value];
+ return best
+}
+function skillProfile(report,catalog){
+ const skills=SKILL_ORDER.map(([key,name])=>({key,name,questions:0,wrong:0,mastered:0,unresolved:0,levels:new Map(),types:new Map()}));
+ const byKey=new Map(skills.map(skill=>[skill.key,skill]));
+ let unclassified=0;
+ for(const item of (report&&Array.isArray(report.items)?report.items:[])){
+  const type=catalog[String(item&&item.id||'')]&&catalog[String(item&&item.id||'')].type;
+  const skill=TYPE_SKILL[type];
+  if(!skill){unclassified++;continue}
+  const entry=byKey.get(skill),wrong=integer(item.wrong);
+  entry.questions++;entry.wrong+=wrong;
+  if(item.mastered===true)entry.mastered++;else entry.unresolved++;
+  const level=integer(item.level);
+  entry.levels.set(level,(entry.levels.get(level)||0)+wrong);
+  if(TYPE_LABEL[type])entry.types.set(type,(entry.types.get(type)||0)+wrong)
+ }
+ return {skills:skills.filter(skill=>skill.questions>0),unclassified}
+}
+function examSkillTotals(results){
+ const totals=new Map(),known=new Set(SKILL_ORDER.map(([key])=>key));
+ for(const row of (results||[])){
+  const skill=String(row&&row.skill||'').toLowerCase();
+  if(!known.has(skill))continue;
+  const entry=totals.get(skill)||{attempts:0,earned:0,possible:0,pending:0};
+  entry.attempts++;entry.earned+=integer(row.earned);entry.possible+=integer(row.possible);
+  if(row.writing_pending===true)entry.pending++;
+  totals.set(skill,entry)
+ }
+ return totals
+}
+function errorsText(n){
+ const value=integer(n);
+ if(value===1)return 'خطأ واحد';
+ if(value===2)return 'خطأان';
+ if(value<=10)return value+' أخطاء';
+ return value+' خطأً'
+}
+function skillFractionText(skill){
+ const questions=skill.questions;
+ return errorsText(skill.wrong)+' في '+questions+' '+(questions===1?'سؤال':'أسئلة')+
+  ' · لم يتقن '+skill.unresolved+' من '+questions+' · أتقن '+skill.mastered+' لاحقًا'
+}
+function skillRow(skill,rank,exam){
+ const row=node('div','weakRow'),head=node('div','weakHead');
+ head.append(node('strong','',skill.name));
+ if(rank===0)head.append(node('span','weakBadge','أضعف مهارة'));
+ else if(rank===1)head.append(node('span','weakBadge alt','ثاني أضعف مهارة'));
+ else if(rank===2)head.append(node('span','weakBadge alt','ثالث أضعف مهارة'));
+ if(skill.questions<3)head.append(node('span','weakBadge alt','دليل ضعيف: أقل من 3 أسئلة'));
+ row.append(head,node('div','weakNums',skillFractionText(skill)));
+ const track=node('div','progress'),fill=node('i');
+ fill.style.width=Math.round(skill.unresolved/skill.questions*100)+'%';track.append(fill);row.append(track);
+ const detail=[],topType=topEntry(skill.types),topLevel=topEntry(skill.levels);
+ if(topType)detail.push('أكثر الأنشطة خطأً: '+(TYPE_LABEL[topType[0]]||topType[0])+' ('+topType[1]+')');
+ if(topLevel)detail.push('المستوى L'+topLevel[0]+' ('+errorsText(topLevel[1])+')');
+ if(exam&&exam.possible>0)detail.push('اختبار My Exams: '+exam.earned+' / '+exam.possible+(exam.pending?' · الكتابة بانتظار التصحيح':''));
+ if(detail.length)row.append(node('div','notice',detail.join(' · ')));
+ return row
+}
+function practiceSuggestion(skill){
+ const topType=topEntry(skill.types),topLevel=topEntry(skill.levels);
+ if(!topType||!topLevel)return null;
+ return 'الخطوة المقترحة: من «مركز المهارات» في التطبيق افتح '+topType[0]+' ثم المستوى L'+topLevel[0]+
+  ' — سُجّل فيه '+errorsText(topLevel[1])+'.'
+}
+function attachStudentWeakness(host,s){
+ const panel=section('أين يحتاج إلى تقوية؟');
+ const body=node('div');panel.append(body);host.append(panel);
+ if(s.kind!=='live'){
+  body.append(node('p','notice','سجل تجريبي مستورد بلا إجابات مسجّلة — لا يمكن تحليل المهارات لهذا السجل.'));
+  return panel
+ }
+ const studentRef=s.id.slice(5),scope=app.owner?app.ownerScope:'teacher';
+ body.append(node('p','notice','جار قراءة إجابات الطالب المسجّلة في التطبيق ونتائج اختباراته…'));
+ (async()=>{
+  const [diagnostics,exams,catalog]=await Promise.allSettled([studentDiagnostics(studentRef,scope),studentExamResults(studentRef),loadDiagnosticCatalog()]);
+  if(!panel.isConnected)return;
+  const report=diagnostics.status==='fulfilled'?diagnostics.value[0]||null:null;
+  const examRows=exams.status==='fulfilled'?exams.value:[];
+  const catalogValue=catalog.status==='fulfilled'?catalog.value:{};
+  const examTotals=examSkillTotals(examRows);
+  body.replaceChildren();
+  if(!report){
+   body.append(node('p','warning','تعذر تحميل إجابات الطالب من الخادم الآن، لذلك لا تُعرض مهارات ضعيفة. اضغط «تحديث» أو أعد فتح الطالب للمحاولة مرة أخرى.'));
+   if(examTotals.size){
+    body.append(node('p','notice','نتائج اختبارات My Exams وحدها (لا تُغني عن تحليل إجابات التطبيق):'));
+    for(const [key,name] of SKILL_ORDER){const exam=examTotals.get(key);if(!exam||!exam.possible)continue;body.append(node('p','notice',name+': '+exam.earned+' / '+exam.possible+' في '+exam.attempts+' محاولة'))}
+   }
+   return
+  }
+  const attempts=integer(report.attempts),wrongAttempts=integer(report.wrongAttempts);
+  const items=Array.isArray(report.items)?report.items.length:0;
+  const profile=skillProfile(report,catalogValue);
+  const enough=attempts>=WEAKNESS_MIN_ATTEMPTS&&items>=WEAKNESS_MIN_QUESTIONS;
+  body.append(node('p','notice','محاولات الطالب منذ التسجيل: '+attempts+' · أخطاء مسجّلة: '+wrongAttempts+' في '+items+' سؤالًا · الأسئلة مصنّفة بمهارات التطبيق الخمس · البيانات مبلّغة من جهاز الطالب، لا تصحيحًا على الخادم.'));
+  if(!Object.keys(catalogValue).length&&items){
+   body.append(node('p','warning','تعذر تحميل فهرس الأسئلة الذي يحدد مهارة كل سؤال، لذلك لا يمكن تقسيم الأخطاء بحسب المهارة الآن. أعد المحاولة بعد قليل.'));
+   return
+  }
+  if(!profile.skills.length){
+   body.append(node('p','notice',items?'لا توجد أسئلة مصنّفة ضمن مهارات التطبيق في سجل هذا الطالب.':'لم تُسجَّل أي إجابة خاطئة لهذا الطالب بعد، لذلك لا يمكن تحديد مهارة أضعف. أخطاء التطبيق هي مصدر هذا التحليل.'));
+   if(examTotals.size){
+    body.append(node('p','notice','نتائج اختبارات My Exams لهذا الطالب:'));
+    for(const [key,name] of SKILL_ORDER){const exam=examTotals.get(key);if(!exam||!exam.possible)continue;body.append(node('p','notice',name+': '+exam.earned+' / '+exam.possible+' في '+exam.attempts+' محاولة'))}
+   }
+   return
+  }
+  if(!enough)body.append(node('div','warning','البيانات المسجّلة لا تكفي لترتيب المهارات بثقة: المحاولات '+attempts+' والأسئلة التي فيها أخطاء '+items+'. يظهر أدناه ما هو مسجّل فعلًا دون وسم «أضعف مهارة»، ويُحدَّث الحكم بعد إجابات أكثر في التطبيق (عشرة محاولات وثلاثة أسئلة فيها أخطاء على الأقل).'));
+  const ranked=[...profile.skills].filter(skill=>skill.unresolved>0)
+   .sort((a,b)=>b.unresolved-a.unresolved||b.questions-a.questions||b.wrong-a.wrong);
+  const qualified=ranked.filter(skill=>skill.questions>=3);
+  const weakest=ranked.slice(0,3);
+  if(weakest.length){
+   for(const skill of weakest){
+    const badge=enough?qualified.indexOf(skill):-1;
+    body.append(skillRow(skill,badge,examTotals.get(skill.key)))
+   }
+  }else{
+   body.append(node('p','notice','لا يوجد سؤال مسجّل لم يتقنه الطالب بعد في أي مهارة من المهارات التي ظهرت فيها أخطاء. لا تُعرض «مهارة أضعف» بلا دليل.'))
+  }
+  const strong=profile.skills.filter(skill=>skill.unresolved===0&&skill.questions>=3).sort((a,b)=>b.questions-a.questions);
+  if(strong.length){
+   body.append(node('p','notice','مهارات قوية — أخطأ فيها الطالب ثم أتقن كل أسئلتها: '+strong.map(skill=>skill.name+' ('+skill.mastered+' من '+skill.questions+')').join(' · ')))
+  }else{
+   body.append(node('p','notice','لا توجد بعد مهارة أتقن الطالب كل أسئلتها المسجّلة، لذلك لا تُعرض مهارة قوية من إجابات التطبيق.'))
+  }
+  let bestExam=null;
+  for(const [key,exam] of examTotals)if(exam.possible>=5){const ratio=exam.earned/exam.possible;if(!bestExam||ratio>bestExam.ratio)bestExam={key,exam,ratio}}
+  if(bestExam){
+   const name=(SKILL_ORDER.find(([key])=>key===bestExam.key)||[])[1]||bestExam.key;
+   body.append(node('p','notice','أفضل نتيجة في اختبارات My Exams: '+name+' '+bestExam.exam.earned+' / '+bestExam.exam.possible+' ('+Math.round(bestExam.ratio*100)+'%)'))
+  }
+  const suggestion=enough&&ranked.length?practiceSuggestion(ranked[0]):null;
+  if(suggestion)body.append(node('p','notice',suggestion));
+  if(profile.unclassified)body.append(node('p','notice','أسئلة خارج تصنيف المهارات الخمس: '+profile.unclassified+' — لا تدخل في الترتيب.'));
+ })();
+ return panel
+}
 function attachStudentExamTab(host, student){
  const tabs=node('div','subline');
  const progressTab=node('button','button alt','تقدم الرحلة');
@@ -351,13 +545,9 @@ function attachStudentExamTab(host, student){
   select(true);
   exams.replaceChildren(node('p','notice','جارٍ تحميل نتائج My Exams…'));
   try{
-   const response=await fetch(examResultsAPI,{method:'POST',credentials:'omit',cache:'no-store',
-    headers:{Authorization:'Bearer '+app.token,'Content-Type':'application/json'},
-    body:JSON.stringify({action:'teacher_results',studentRef:student.id.slice(5)}),signal:AbortSignal.timeout(12000)});
-   const result=await response.json();
+   const results=await studentExamResults(student.id.slice(5));
    if(!exams.isConnected||generation!==requestId)return;
-   if(!response.ok||!result.ok)throw Error(result.error);
-   if(!result.results.length){
+   if(!results.length){
     exams.replaceChildren(node('p','notice','لا توجد محاولات مرسلة من My Exams لهذا الطالب بعد.'));
     return;
    }
@@ -365,7 +555,7 @@ function attachStudentExamTab(host, student){
    const tracks={core:'أساسي',elective:'اختياري'};
    exams.replaceChildren(node('p','notice','درجات تدريبية آلية من My Exams. تظهر الكتابة بانتظار التصحيح عند تسليمها.'));
    const list=node('div');
-   for(const resultRow of result.results){
+   for(const resultRow of results){
     const card=node('div','sheet');
     const title=[modes[resultRow.mode],resultRow.paper,resultRow.skill].filter(Boolean).join(' · ');
     const grade=[resultRow.grade,tracks[resultRow.track]].filter(Boolean).join(' · ');
@@ -420,6 +610,7 @@ function studentDetails(s){
  if(s.kind==='trial')lines.push(['إتقان المستوى',s.mastery+'%'],['مصدر السجل',s.sourceTab]);
  else lines.push(['المحاولات',s.attempts],['الإجابات الصحيحة',s.correct],['دقة الإجابات',s.score===null?'—':s.score+'%'],['العناصر المتقنة',s.mastered],['أنجز التشخيص',s.diagnostic?'نعم':'لا'],['آخر مزامنة',s.updated?new Date(s.updated).toLocaleString('ar-OM'):'—']);
  for(const [a,b] of lines){const tr=node('tr');tr.append(node('td','',a),node('td','',safe(b)));t.append(tr)}host.append(t);
+ if(s.kind==='live')attachStudentWeakness(host,s);
  if(s.kind==='live'&&s.levelStats.length){
   const total=section('توزيع نجوم الطالب');
   const assigned=assignedStars(s),difference=otherStars(s);

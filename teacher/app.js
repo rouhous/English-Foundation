@@ -80,10 +80,13 @@
       $('payHint').textContent = cfg.transfer_hint_ar || '';
       $('seatsNote').textContent = cfg.seats_note_ar || '';
       $('vAdmin').classList.toggle('hide', !isAdmin);
+      boot.retried = false;
       render(s);
     } catch (e) {
       const m = String(e.message || '');
       if (m === 'NO_TOKEN' || m === 'BAD_TOKEN' || m === 'EXPIRED' || m === 'BAD_AUD') { sessionStorage.removeItem(SESSION); token = null; renderSignIn(); return; }
+      if (!boot.retried) { boot.retried = true; setTimeout(boot, 1500); return; }
+      boot.retried = false;
       show('vAuth'); $('authStatus').textContent = 'تعذر الاتصال بالخدمة. أعد المحاولة بعد قليل.';
     }
   }

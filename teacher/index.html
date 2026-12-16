@@ -54,6 +54,13 @@ textarea{min-height:60px;resize:vertical}
 .req{border:1px solid #d8ecf8;border-radius:14px;padding:12px;margin-bottom:10px;background:#fbfdff}
 .req img{width:100%;max-height:260px;object-fit:contain;border-radius:10px;border:1px solid #d4e8f5;background:#fff;margin:8px 0;cursor:zoom-in}
 .hide{display:none!important}
+.stu{border:1px solid #e3eef6;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fbfdff;cursor:pointer}
+.stu-top{display:flex;align-items:center;gap:8px}
+.stu-top b{font-size:14px}
+.stu-top .chip{margin-inline-start:auto}
+.stu-meta{color:#5a7f97;font-size:12px;margin-top:4px;line-height:1.6}
+.stu-det{border-top:1px dashed #dbe9f3;margin-top:8px;padding-top:4px}
+.grp{display:flex;flex-direction:column;gap:2px;margin:14px 0 4px;padding-top:10px;border-top:1px solid #e6f0f7}
 footer{text-align:center;font-size:11.5px;color:#6d8ea6;padding:8px 0 20px}
 footer a{color:#075b9d}
 .toast{position:fixed;inset-inline:0;bottom:14px;display:flex;justify-content:center;pointer-events:none;z-index:9}
@@ -141,6 +148,7 @@ footer a{color:#075b9d}
   <section class="card hide" id="vActive">
     <h1 id="activeTitle">حسابك مفعّل</h1>
     <div id="activeInfo"></div>
+    <div id="codeBlock">
     <h2 style="margin-top:14px">رمز طلابك</h2>
     <p class="muted">طلابك يدخلون هذا الرمز في التطبيق عند التسجيل، فيرتبطون بك وتظهر لك نتائجهم. يمكنك تغييره وقتما شئت؛ الرمز القديم يتوقف عن قبول طلاب جدد.</p>
     <div class="row">
@@ -150,7 +158,9 @@ footer a{color:#075b9d}
     <div class="code hide" id="studentCodeBox"><b id="studentCodeValue"></b></div>
     <button class="btn alt small hide" id="copyStudentCode" type="button">نسخ رمز الطلاب</button>
     <p class="status" id="activeStatus"></p>
+    </div>
     <p class="muted" id="seatsNote" style="margin-top:10px"></p>
+    <div id="roster"></div>
     <a class="btn alt hide" id="myStudents" href="../reviews/teacher-dashboard.html">طلابي و تقاريرهم</a>
     <a class="btn alt" href="https://english.rouhous.com/" style="text-align:center;text-decoration:none;display:block">افتح التطبيق</a>
     <button class="btn alt" id="renewBtn" type="button">تجديد أو ترقية الباقة</button>
@@ -172,6 +182,6 @@ footer a{color:#075b9d}
   </footer>
 </div>
 <div class="toast hide" id="toast"><div id="toastText"></div></div>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </body>
 </html>

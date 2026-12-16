@@ -183,7 +183,7 @@
        if(!response.ok)throw new Error('PREVIEW_GAMES_UNAVAILABLE');
        return response.text();
      }).then(documentHtml=>{
-       const gameBase='https://rouhous.github.io/English-Foundation/games/';
+       const gameBase='https://rouhous.com/English-Foundation/games/';
        documentHtml=documentHtml.replace('<head>','<head><base href="'+gameBase+'">');
        const arcadeTag='<script src="./arcade.js"></script>';
        if(!documentHtml.includes(arcadeTag))throw new Error('PREVIEW_ARCADE_SCRIPT_MISSING');

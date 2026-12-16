@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#075da5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<title>بوابة المعلم | رحلتي مع الإنجليزية</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#eaf6ff,#d3ecfb 55%,#f0f9ff);color:#0a3c60;min-height:100dvh;padding:14px;display:flex;justify-content:center}
+.app{width:100%;max-width:560px}
+header{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+header .brand{font-size:15px;font-weight:800;color:#075da5;line-height:1.3}
+header .brand span{display:block;font-size:11px;font-weight:600;color:#d6a54d}
+header .home{margin-inline-start:auto;font-size:12px;text-decoration:none;color:#075b9d;background:#ffffffcc;border:1px solid #c3e2f4;border-radius:20px;padding:7px 12px}
+.card{background:#fff;border:1px solid #c9e4f5;border-radius:18px;padding:16px;box-shadow:0 10px 28px #074b8e14;margin-bottom:12px}
+h1{font-size:19px;margin:0 0 6px}
+h2{font-size:15px;margin:0 0 8px}
+p{margin:0 0 9px;line-height:1.75;font-size:13.5px}
+.muted{color:#537a95;font-size:12.5px}
+.pill{background:#eaf5ff;border:1px solid #cbe6f7;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7}
+.gsi{display:flex;justify-content:center;margin:12px 0 4px;min-height:44px}
+.status{min-height:16px;font-size:12.5px;color:#a3451f;line-height:1.6;margin-top:6px}
+.plans{display:grid;gap:9px}
+.plan{display:flex;align-items:center;gap:11px;border:1.5px solid #cfe6f6;border-radius:14px;padding:12px;background:#fbfdff;cursor:pointer;text-align:start;font:inherit;color:inherit;width:100%}
+.plan.on{border-color:#0a7ad1;background:#eef8ff;box-shadow:0 4px 14px #0a7ad11a}
+.plan .n{font-size:15px;font-weight:800}
+.plan .p{margin-inline-start:auto;font-size:17px;font-weight:800;color:#0a7ad1;white-space:nowrap}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:linear-gradient(145deg,#0a7ad1,#075b9d);color:#fff;font:800 15px inherit;font-family:inherit;padding:13px;cursor:pointer;margin-top:10px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.alt{background:#fff;color:#075b9d;border:1.5px solid #b9dcf0}
+.btn.small{width:auto;padding:9px 14px;font-size:13px;margin-top:0}
+label{display:block;font-size:12px;font-weight:800;color:#0a4f7d;margin:10px 0 4px}
+input,textarea{width:100%;min-height:42px;border:1px solid #c2dff0;border-radius:10px;padding:9px 11px;font:14px inherit;font-family:inherit;background:#fff;color:#0a3c60}
+textarea{min-height:60px;resize:vertical}
+.qr{display:block;width:100%;max-width:230px;margin:10px auto;border-radius:12px;border:1px solid #d4e8f5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:110px}
+.code{display:flex;align-items:center;gap:8px;justify-content:center;background:#f2fbff;border:2px dashed #7fc4ea;border-radius:14px;padding:14px;margin:10px 0}
+.code b{font:800 23px/1 ui-monospace,monospace;letter-spacing:3px;direction:ltr;color:#075b9d}
+.chip{display:inline-block;font-size:11.5px;font-weight:800;border-radius:20px;padding:4px 10px;background:#fff2d8;color:#8a5a00;border:1px solid #f0d79b}
+.chip.ok{background:#e6f8ee;color:#0a6b3d;border-color:#a9dfc1}
+.chip.no{background:#fdeceb;color:#a3332a;border-color:#f3c2bd}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #e6f2fa;padding:7px 0;font-size:13px}
+.kv:last-child{border:0}
+.kv span:first-child{color:#5a7f97}
+.kv b{text-align:end;overflow-wrap:anywhere}
+.req{border:1px solid #d8ecf8;border-radius:14px;padding:12px;margin-bottom:10px;background:#fbfdff}
+.req img{width:100%;max-height:260px;object-fit:contain;border-radius:10px;border:1px solid #d4e8f5;background:#fff;margin:8px 0;cursor:zoom-in}
+.hide{display:none!important}
+footer{text-align:center;font-size:11.5px;color:#6d8ea6;padding:8px 0 20px}
+footer a{color:#075b9d}
+.toast{position:fixed;inset-inline:0;bottom:14px;display:flex;justify-content:center;pointer-events:none;z-index:9}
+.toast div{background:#0a3c60;color:#fff;font-size:13px;font-weight:700;border-radius:20px;padding:9px 16px;box-shadow:0 8px 20px #0a3c6033}
+@media(min-width:520px){.plans{grid-template-columns:1fr 1fr 1fr}.plan{flex-direction:column;align-items:flex-start;gap:4px}.plan .p{margin:0}}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">بوابة المعلم<span>رحلتي مع الإنجليزية</span></div>
+    <a class="home" href="https://rouhous.com/">الرئيسية</a>
+  </header>
+
+  <section class="card" id="vAuth">
+    <h1>سجّل الدخول لحسابك</h1>
+    <p class="muted">ادخل بحساب Google الذي ستستخدمه مع طلابك. لا نطّلع على كلمة سرك؛ Google تعطينا بريدك واسمك فقط.</p>
+    <div class="gsi" id="gsiBtn"></div>
+    <p class="status" id="authStatus"></p>
+  </section>
+
+  <section class="card hide" id="vPlans">
+    <h1>اختر عدد طلابك</h1>
+    <p class="muted" id="periodNote"></p>
+    <div class="plans" id="planList"></div>
+    <button class="btn" id="toPay" disabled>متابعة إلى الدفع</button>
+    <p class="status" id="planStatus"></p>
+  </section>
+
+  <section class="card hide" id="vPay">
+    <h1>الدفع</h1>
+    <div class="pill" id="paySummary"></div>
+    <p class="muted" id="payHint" style="margin-top:8px"></p>
+    <img class="qr" id="qrImg" alt="رمز التحويل البنكي">
+    <button class="btn alt small" id="copyAmount" type="button">نسخ المبلغ</button>
+    <h2 style="margin-top:16px">أرسل صورة الإيصال</h2>
+    <form id="receiptForm">
+      <label for="senderName">اسم صاحب التحويل</label>
+      <input id="senderName" required maxlength="120" autocomplete="name">
+      <label for="senderAccount">رقم الهاتف أو الحساب المحوَّل منه</label>
+      <input id="senderAccount" required maxlength="80" inputmode="tel" dir="ltr" placeholder="9xxxxxxx">
+      <label for="transferDate">تاريخ التحويل</label>
+      <input id="transferDate" type="date" required>
+      <label for="amount">المبلغ المحوَّل (ر.ع)</label>
+      <input id="amount" required inputmode="decimal" dir="ltr">
+      <label for="refNo">رقم العملية (اختياري)</label>
+      <input id="refNo" maxlength="80" dir="ltr">
+      <label for="receipt">صورة الإيصال</label>
+      <input id="receipt" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <label for="note">ملاحظة (اختياري)</label>
+      <textarea id="note" maxlength="300"></textarea>
+      <p class="muted" style="margin-top:8px">الصورة تُحفظ بشكل خاص: لا يراها إلا صاحب التطبيق لمراجعة الدفع.</p>
+      <button class="btn" id="sendBtn" type="submit">إرسال الطلب</button>
+      <button class="btn alt" id="backPlans" type="button">رجوع</button>
+      <p class="status" id="payStatus"></p>
+    </form>
+  </section>
+
+  <section class="card hide" id="vPending">
+    <h1>طلبك وصل</h1>
+    <p>نراجع الإيصال يدويًا ونتأكد من التاريخ والمبلغ ورقم الحساب. بعد التأكيد يظهر كود التفعيل في هذه الصفحة.</p>
+    <div id="pendingList"></div>
+    <button class="btn alt" id="refreshStatus" type="button">تحديث الحالة</button>
+  </section>
+
+  <section class="card hide" id="vCode">
+    <h1>تم تأكيد دفعتك</h1>
+    <p>هذا كود تفعيل حسابك. الكود مرتبط بحساب Google الذي سجّلت به، ولا يعمل عند غيره.</p>
+    <div class="code"><b id="codeValue">—</b></div>
+    <button class="btn alt small" id="copyCode" type="button">نسخ الكود</button>
+    <button class="btn" id="redeemBtn" type="button">تفعيل حسابي الآن</button>
+    <p class="status" id="codeStatus"></p>
+  </section>
+
+  <section class="card hide" id="vActive">
+    <h1>حسابك مفعّل</h1>
+    <div id="activeInfo"></div>
+    <h2 style="margin-top:14px">رمز طلابك</h2>
+    <p class="muted">طلابك يدخلون هذا الرمز في التطبيق عند التسجيل، فيرتبطون بك وتظهر لك نتائجهم. يمكنك تغييره وقتما شئت؛ الرمز القديم يتوقف عن قبول طلاب جدد.</p>
+    <div class="row">
+      <input id="studentCode" maxlength="6" inputmode="numeric" dir="ltr" placeholder="000000" style="flex:2">
+      <button class="btn small" id="saveStudentCode" type="button" style="flex:1">حفظ الرمز</button>
+    </div>
+    <div class="code hide" id="studentCodeBox"><b id="studentCodeValue"></b></div>
+    <button class="btn alt small hide" id="copyStudentCode" type="button">نسخ رمز الطلاب</button>
+    <p class="status" id="activeStatus"></p>
+    <p class="muted" id="seatsNote" style="margin-top:10px"></p>
+    <a class="btn alt" href="https://english.rouhous.com/" style="text-align:center;text-decoration:none;display:block">افتح التطبيق</a>
+    <button class="btn alt" id="renewBtn" type="button">تجديد أو ترقية الباقة</button>
+  </section>
+
+  <section class="card hide" id="vAdmin">
+    <h1>مراجعة طلبات الاشتراك</h1>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn alt small" data-admin="pending" type="button">بانتظار المراجعة</button>
+      <button class="btn alt small" data-admin="all" type="button">الكل</button>
+    </div>
+    <div id="adminList"></div>
+    <p class="status" id="adminStatus"></p>
+  </section>
+
+  <footer>
+    <a href="https://english.rouhous.com/privacy.html">الخصوصية</a> · <a href="https://rouhous.com/">rouhous.com</a><br>
+    جميع الحقوق محفوظة
+  </footer>
+</div>
+<div class="toast hide" id="toast"><div id="toastText"></div></div>
+<script src="app.js" defer></script>
+</body>
+</html>

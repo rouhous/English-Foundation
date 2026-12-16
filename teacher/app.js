@@ -293,7 +293,7 @@
         ' · نشيط في ٧ أيام: <b>' + ar(active) + '</b> · متوقف أكثر من ١٤ يوم: <b>' + ar(stopped) + '</b> · متوسط النقاط: <b>' + ar(avg) + '</b>';
       host.appendChild(totals);
       const src = document.createElement('p'); src.className = 'muted';
-      src.textContent = 'المصدر: سجل تقدّم الطلاب في قاعدة البوابة (' + ar(live.length) + ' صفًا)' + (imported ? ' + ملف المدرسة المستورد (' + ar(imported) + ' صفوف)' : '') + '. الأسماء مقنّعة في عرض المالك.';
+      src.textContent = 'المصدر: سجل تقدّم الطلاب في قاعدة البوابة (' + ar(live.length) + ' صفًا)' + (imported ? ' + ملف المدرسة المستورد (' + ar(imported) + ' صفوف)' : '') + '. التقسيم حسب school_name في سجل الطلاب: «مدرسة وادي الحواسنة» مدرسي، «خارج المدرسة» خصوصي، وأي قيمة أخرى «غير محدد». الأسماء مقنّعة في عرض المالك.';
       host.appendChild(src);
       if (!all.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'لا يوجد طلاب مسجّلون بعد.'; host.appendChild(p); return; }
       for (const g of groups) {
@@ -301,13 +301,12 @@
           const glive = (g.students || []).filter((s) => s.kind !== 'trial').length;
           const gtrial = (g.students || []).length - glive;
           const bits = [];
-          if (g.teacher_email) bits.push(esc(g.teacher_email)); else bits.push('طلاب على ترخيص المالك، بلا حساب معلم مرتبط');
+          if (g.source) bits.push(esc(g.source));
           bits.push(glive ? ar(glive) + ' مسجّلًا' : '');
           bits.push(gtrial ? ar(gtrial) + ' مستوردًا' : '');
           if (!glive && !gtrial) bits.push('لا طلاب بعد');
-          bits.push(g.seats == null ? 'سقف غير محدود' : 'سقف الحساب ' + ar(g.seats));
           const h = document.createElement('div'); h.className = 'grp';
-          h.innerHTML = '<b>' + (g.teacher_name ? esc(g.teacher_name) : 'بلا حساب معلم') + '</b><span class="muted">' + bits.filter(Boolean).join(' · ') + '</span>';
+          h.innerHTML = '<b>' + esc(g.title || g.teacher_name || 'مجموعة') + '</b><span class="muted">' + bits.filter(Boolean).join(' · ') + '</span>';
           host.appendChild(h);
         }
         for (const s of (g.students || [])) host.appendChild(studentRow(s, r.scope === 'all'));

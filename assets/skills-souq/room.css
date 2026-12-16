@@ -1,0 +1,396 @@
+/* Skills interiors use colors and artwork from the market. */
+body:has(#app[data-souq-room]) {
+  background: radial-gradient(ellipse at 50% 9%, #ebcf9d, #dcb783 68%, #c29764) !important;
+}
+body:has(#app[data-souq-room]) #journeyNav { display: none !important; }
+
+#app[data-souq-room][data-souq-view] {
+  --souq-ink: #17392e;
+  --souq-teal: #125649;
+  --souq-paper: #fff3dc;
+  --souq-line: #be955e;
+  --souq-rule: #e1c89f;
+  width: min(100%, 840px);
+  min-height: 100svh;
+  display: block;
+  padding: clamp(9px, 2.4vw, 24px) !important;
+  color: var(--souq-ink);
+}
+#app[data-souq-room] .souq-room-header {
+  margin: 0 auto;
+  position: relative;
+}
+#app[data-souq-room] .souq-room-nav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 .75rem;
+  min-height: 48px;
+  padding: 0 .6rem;
+  border: 1px solid #e0b576;
+  border-radius: 11px 11px 5px 5px;
+  background: var(--souq-teal);
+  color: #fff3d7;
+  box-shadow: 0 3px 6px #3f2a294a;
+}
+#app[data-souq-room] .souq-room-nav button {
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+  padding: 0 .25rem;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+#app[data-souq-room] .souq-room-nav bdi { font-weight: 750; }
+#app[data-souq-room] .souq-room-art {
+  margin: -5px 1px 0;
+  height: clamp(73px, 15vw, 125px);
+  background-color: #543517;
+  background-image: url('./computer.webp');
+  background-size: 620% 565%;
+  background-position: var(--souq-art-x) var(--souq-art-y);
+  border: 1px solid #ab7c48;
+  border-radius: 0 0 10px 10px;
+}
+#app[data-souq-view="practice"] .souq-room-art { height: clamp(55px, 10vw, 93px); }
+#app[data-souq-room] .souq-room-title {
+  margin: -1.1rem auto 0;
+  position: relative;
+  width: max-content;
+  max-width: 95%;
+  padding: .2rem .85rem .35rem;
+  background: var(--souq-paper);
+  border: 1px solid var(--souq-line);
+  border-radius: 11px 11px 0 0;
+  color: var(--souq-ink);
+  text-align: center;
+  font-size: clamp(1.05rem, 4vw, 1.45rem);
+  line-height: 1.4;
+}
+#app[data-souq-room] :is(.souq-room-surface, .souq-room-surface > .card) {
+  margin: 0 auto !important;
+  border: 1px solid var(--souq-line) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(155deg, #fff7e7, var(--souq-paper)) !important;
+  box-shadow: 0 4px 13px #59370f37 !important;
+  color: var(--souq-ink) !important;
+}
+#app[data-souq-room] .souq-room-surface:has(> .card) {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+#app[data-souq-room] :is(.souq-room-surface, .souq-room-surface > .card) {
+  padding: clamp(12px, 3vw, 24px) !important;
+}
+#app[data-souq-room] .souq-room-surface:has(> .card) { padding: 0 !important; }
+#app[data-souq-room] .souq-room-surface :is(.section-title, h2, h3, p, small, label, .question, .score, .ministats) {
+  color: var(--souq-ink) !important;
+  text-shadow: none !important;
+}
+#app[data-souq-room] .souq-room-surface :is(.btn, .choice, .order-tile, .letter-tile, .chips button, .grids button, .controls button) {
+  min-height: 44px !important;
+  border: 1px solid #a98453 !important;
+  border-radius: 9px;
+  box-shadow: none !important;
+  color: var(--souq-ink) !important;
+  background: #fff7e7 !important;
+  text-shadow: none !important;
+}
+#app[data-souq-room] .souq-room-surface :is(.btn.mint, #nextBtn) {
+  color: #fffdf4 !important;
+  background: var(--souq-teal) !important;
+  border-color: var(--souq-teal) !important;
+}
+#app[data-souq-room] :is(button, select, textarea, input):focus-visible {
+  outline: 3px solid #16816f;
+  outline-offset: 2px;
+}
+#app[data-souq-room] .souq-room-nav button:focus-visible { outline-color: #ffdc88; }
+#app[data-souq-room] .souq-room-surface .choice.right { color: #164c34 !important; background: #d8efd7 !important; border-color: #4d8a55 !important; }
+#app[data-souq-room] .souq-room-surface .choice.wrong { color: #7b251b !important; background: #f9dfd5 !important; border-color: #ac5344 !important; }
+#app[data-souq-room] .quiz .meter { background: #c9ddd0 !important; border: none !important; }
+#app[data-souq-room] .quiz .meter i { background: #118271 !important; }
+#app[data-souq-room] .quiz-top .badge { color: var(--souq-ink) !important; background: #e3efe3 !important; }
+#app[data-souq-room] .quiz .mej-focus-word {
+  background: transparent !important;
+  color: var(--souq-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+#app[data-souq-room] .souq-room-surface :is(.passage, .bi-guide, .speech-guide, .letter-builder, .sentence-builder) {
+  background: #fffaf1 !important;
+  border-color: var(--souq-rule) !important;
+}
+#app[data-souq-room] .souq-room-surface :is(input:not([type="range"]), textarea, select) {
+  color: var(--souq-ink) !important;
+  background: #fffaf1 !important;
+  border-color: var(--souq-line) !important;
+}
+#app[data-souq-room] .quiz .passage {
+  max-height: min(40svh, 20rem) !important;
+  font-size: 1rem !important;
+  line-height: 1.55 !important;
+}
+#app[data-souq-room] .quiz #skipBtn { background: transparent !important; border: 0 !important; text-decoration: underline; }
+#app[data-souq-room] .souq-room-surface .souq-replaced-action { display: none !important; }
+#app[data-souq-room] .souq-room-surface .souq-levels { display: grid !important; grid-template-columns: 1fr !important; gap: 0 !important; }
+#app[data-souq-room] .souq-levels button.souq-level-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  width: 100%;
+  text-align: start;
+  padding: .55rem .65rem !important;
+  min-height: 48px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--souq-rule) !important;
+  border-radius: 0;
+  background: transparent !important;
+}
+#app[data-souq-room] .souq-levels button.souq-level-row:is(:hover, :focus-visible, [data-last]) { background: #d9ede1 !important; }
+#app[data-souq-room] .souq-level-row .souq-count { color: #2e5145; font-size: .86em; font-weight: 600; }
+
+/* The castle artwork also identifies learning and practice launched from a station. */
+#app[data-souq-room="station"] .souq-room-art {
+  background-image: url('../sea-map/castle.webp');
+  background-size: cover;
+  background-position: center 40%;
+}
+#app[data-souq-view="learning"] .souq-room-surface .learning {
+  background: #fffaf1 !important;
+  color: var(--souq-ink) !important;
+  border-color: var(--souq-rule) !important;
+  box-shadow: none !important;
+}
+#app[data-souq-view="learning"] .souq-room-surface .muted {
+  color: #455a49 !important;
+}
+#app[data-souq-room="station"] .souq-room-surface .question {
+  background: #fff7e7 !important;
+  border-color: var(--souq-rule) !important;
+}
+#app[data-souq-room="station"] .souq-room-surface .guide-ar { color: #125649; }
+
+/* Two real door targets share the teal-and-brass navigation of the rooms. */
+body #app > .sea-castle > .sea-castle-title {
+  background: #fff3dc;
+  color: #17392e;
+  border: 2px solid #bd945b;
+  box-shadow: 0 3px 12px #412c1f55;
+}
+body #app > .sea-castle > .sea-castle-home {
+  background: #125649;
+  color: #fff3dc;
+  border-color: #dfba80;
+  box-shadow: 0 3px 9px #412c1f70;
+}
+#app > .sea-castle > .sea-door {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  outline-offset: 1px;
+  touch-action: manipulation;
+}
+#app > .sea-castle > .sea-door > span {
+  background: #125649;
+  border: 2px solid #dfba80;
+  color: #fff3dc;
+  padding: .38em .65em;
+  min-width: 62px;
+  border-radius: .65em;
+  box-shadow: 0 3px 9px #38241580;
+}
+#app > .sea-castle > .sea-door:is(:hover,:active,:focus-visible) > span {
+  background: #0a4036;
+  border-color: #ffe2a6;
+}
+
+/* Dashboard text sits on parchment; the original sea and badge art stays visible. */
+body:has(#app > .journey-v23) {
+  background: radial-gradient(ellipse at 52% 0%, #efd8ae, #d8b27d 75%, #c19560) !important;
+}
+#app > .journey-dashboard.journey-v23 {
+  --journey-teal: #125649;
+  --journey-paper: #fff3dc;
+  --journey-ink: #17392e;
+  --journey-brass: #bd945b;
+  color: var(--journey-ink);
+}
+#app .journey-v23 > .j26-head {
+  background: linear-gradient(110deg,#0d3f36f5,#155749eb 60%,#174f43df), url('../sea-map/desktop.webp') center 43% / cover !important;
+  border: 2px solid var(--journey-brass) !important;
+  box-shadow: 0 4px 12px #59370f44;
+  color: #fff6e1 !important;
+}
+#app .journey-v23 .j26-brand { border-color: #e1bb825c; }
+#app .journey-v23 .j26-detail > span {
+  border-color: #efcf9299 !important;
+  background: #103a31 !important;
+  color: #fff6e1 !important;
+}
+#app .journey-v23 .j23-avatar { background-color: var(--journey-paper) !important; border-color: #e1b469 !important; }
+#app .journey-v23 .j23-progress {
+  background: #0b3029 !important;
+  border-color: #d8b570;
+}
+#app .journey-v23 .j23-progress i { background: #f5cc78 !important; }
+
+#app .journey-v23 > .j23-panel {
+  background: linear-gradient(150deg,#fff9eb,var(--journey-paper)) !important;
+  border: 1.5px solid var(--journey-brass) !important;
+  color: var(--journey-ink) !important;
+  box-shadow: 0 4px 12px #59370f35;
+}
+#app .journey-v23 > .j23-panel :is(h2,p,summary,.caption,.j23-medal strong,.j23-medal small,.j23-recs small,.mej-hidden-intro small) {
+  color: var(--journey-ink) !important;
+  text-shadow: none !important;
+}
+#app .journey-v23 .j23-medal.locked .j24-medal-art {
+  filter: saturate(.55) brightness(.88);
+}
+#app .journey-v23 .j23-panel .j23-medal {
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--journey-ink) !important;
+}
+#app .journey-v23 .j23-panel .j23-medal .mej-gate-reward { color: #125649 !important; }
+#app .journey-v23 .mej-hidden-rewards b,
+#app .journey-v23 .journey-history > div {
+  color: var(--journey-ink) !important;
+  background: #f5e2bd !important;
+  border-color: var(--journey-brass) !important;
+}
+#app .journey-v23 :is(.journey-home-mini,.j23-file-buttons button,.j23-recs button,.j23-history .btn,.j23-panel summary) {
+  background: #fff7e7 !important;
+  border-color: var(--journey-brass) !important;
+  color: var(--journey-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: none;
+}
+#app .journey-v23 .j23-links .j23-link {
+  background: var(--journey-teal) !important;
+  border: 1px solid #b78d56 !important;
+  color: #fff7e7 !important;
+  min-height: 44px;
+  text-shadow: none;
+}
+#app .journey-v23 .journey-home-mini { min-height: 44px !important; }
+#app .journey-v23 :is(button,summary):focus-visible { outline: 3px solid #ac702d; outline-offset: 2px; }
+
+/* Full-screen market uses the map itself as the navigation. */
+body:has(#app > #mej-skills-souq) { overflow: hidden; }
+body:has(#app > #mej-skills-souq) > header,
+body:has(#app > #mej-skills-souq) #journeyNav,
+body:has(#app > #mej-skills-souq) #mej-owner-rights-notice {
+  display: none !important;
+}
+body #app.container:has(> #mej-skills-souq) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body #app > #mej-skills-souq { width: 100%; height: 100%; }
+
+#app[data-souq-room="placement"] .souq-room-art {
+  background-image: url('../sea-map/desktop.webp');
+  background-size: cover;
+  background-position: center 40%;
+}
+#app[data-souq-room="placement"] .souq-room-surface .notice {
+  background: #f4e6c8 !important;
+  border: 1px solid #c8a775 !important;
+  color: #17392e !important;
+}
+#app[data-souq-room="placement"] .souq-room-surface .notice.green {
+  background: #e0eee3 !important;
+  border-color: #82a189 !important;
+}
+#app[data-souq-room="placement"][data-souq-view="intro"] .souq-room-surface > div:first-child {
+  font-size: clamp(34px, 9vw, 59px) !important;
+}
+
+/* Public student views, with the sea artwork and school branding on the home screen. */
+body:has(#app > :is(.student-summary, #mej-ranking-root)) {
+  background: radial-gradient(ellipse at 50% 0%, #f3ddb4, #d6ae79) !important;
+}
+#journeyNav.open,
+body #app .mobile-ocean-v31 .actual-nav {
+  background: #125649 !important;
+  color: #fff3dc !important;
+  border-color: #bd945b !important;
+}
+#journeyNav.open .navbutton,
+body #app .mobile-ocean-v31 .actual-nav > button:not(.actual-start) {
+  color: #fff3dc !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+#journeyNav.open .navbutton:is(.active,:focus-visible),
+body #app .mobile-ocean-v31 .actual-nav > button:is(.current,:focus-visible):not(.actual-start) {
+  color: #17392e !important;
+  background: #fff3dc !important;
+  border-color: #bd945b !important;
+}
+body #app .mobile-ocean-v31 .actual-nav .actual-start {
+  background: linear-gradient(#fff1cc,#e5bc71) !important;
+  color: #17392e !important;
+  border-color: #f9e0a8 !important;
+  box-shadow: 0 3px 0 #946533 !important;
+}
+body #app .mobile-ocean-v31 .actual-nav .actual-start small { color: #17392e !important; }
+body #app .mobile-ocean-v31 :is(.actual-student,.actual-user-actions button,.actual-student select),
+body :is(#journeyModal,#journeySettingsModal) .journey-modal-inner {
+  background: #fff3dc !important;
+  color: #17392e !important;
+  border-color: #bd945b !important;
+}
+#app > .student-summary,
+#app #mej-ranking-root :is(.mej-class-ranking,.mej-rank-unavailable),
+body :is(#journeyModal,#journeySettingsModal) .journey-modal-inner .card {
+  background: #fff6e5 !important;
+  color: #17392e !important;
+  border: 1.5px solid #bd945b !important;
+  box-shadow: 0 4px 12px #59370f35 !important;
+}
+#app > .student-summary :is(h1,.caption,.info b,.info small),
+body :is(#journeyModal,#journeySettingsModal) .journey-modal-inner :is(h2,h3,p,label) {
+  color: #17392e !important;
+  text-shadow: none !important;
+}
+#app > .student-summary :is(.info,.week),
+#app #mej-ranking-root :is(.mej-ranking-student,.mej-ranking-rank),
+body :is(#journeyModal,#journeySettingsModal) .journey-modal-inner :is(.notice,input,select) {
+  background: #fffaf1 !important;
+  color: #17392e !important;
+  border-color: #d0af7e !important;
+}
+#app > .student-summary .week,
+#app #mej-ranking-root .mej-ranking-self {
+  background: #e0eee3 !important;
+  border-color: #82a189 !important;
+}
+#app > .student-summary .btn,
+body :is(#journeyModal,#journeySettingsModal) .journey-modal-inner .btn {
+  background: #fff7e7 !important;
+  color: #17392e !important;
+  border-color: #bd945b !important;
+  box-shadow: none !important;
+}
+body :is(#journeyModal,#journeySettingsModal) .journey-modal-inner .btn.mint {
+  background: #125649 !important;
+  color: #fff6e1 !important;
+}

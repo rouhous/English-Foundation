@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#063b5e">
+<title>مراجعة المالك | رحلتي مع الإنجليزية</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:linear-gradient(135deg,#083c62,#107f9c 70%,#2cbdc4);color:#153a50;padding:18px}
+button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.login{width:min(100%,500px);margin:7vh auto 0;padding:28px;background:#f7fdff;border-radius:26px;box-shadow:0 24px 55px #002b4e80;text-align:center}
+.mark{font-size:46px;margin:4px}h1{font-size:clamp(23px,5vw,29px);margin:7px 0 12px;color:#074d6a}
+.muted{font-size:14px;color:#56788a;line-height:1.9;margin:10px 0}
+#googleButton{display:flex;justify-content:center;min-height:48px;margin:20px auto 8px}
+#pinPanel{border-top:1px solid #cae1e7;padding-top:16px;margin-top:14px;text-align:right}
+#pinPanel label{display:block;font-size:15px;font-weight:800;margin-bottom:9px}
+#adminCode{display:block;width:100%;border:2px solid #a9cad5;border-radius:13px;background:white;padding:13px 15px;font-size:23px;letter-spacing:5px;text-align:center;direction:ltr}
+.primary{border:0;border-radius:12px;background:#e5ba5c;color:#163b52;padding:12px 18px;font-weight:850;margin-top:13px}
+.secondary{border:1px solid #a2d2e1;border-radius:12px;background:#ecfbfc;color:#0a506e;padding:10px 15px;font-weight:750}
+#status{margin:14px 0;min-height:24px;color:#19526a;font-weight:700;line-height:1.7}
+.back{display:inline-block;margin:9px;color:#0b668c}
+#review[hidden]{display:none}
+#review{position:fixed;inset:0;background:#052e4c;z-index:20;display:flex;flex-direction:column}
+.toolbar{min-height:54px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#083b5d;color:white;border-bottom:1px solid #7bc4db}
+.toolbar .title{font-size:14px;font-weight:850;margin-inline-end:auto}
+.toolbar button{padding:7px 12px;border-radius:10px;border:1px solid #9bd1de;background:#f6fdff;color:#10435b;font-weight:750}
+.toolbar button[aria-pressed="true"]{background:#efcb80}
+.preview-note{background:#fff7d8;color:#664500;padding:7px 14px;font-size:12px;line-height:1.5}
+.preview-status{background:#e8f7ff;color:#084b68;padding:8px 14px;font-size:12px;line-height:1.6;border-bottom:1px solid #8bc8dc;direction:rtl}
+.preview-status[data-kind="error"]{background:#fff0ed;color:#8b2519;border-color:#e9a59b}
+.preview-status[data-kind="success"]{background:#e9f8ec;color:#185b2b;border-color:#9bcda5}
+#previewViewport{flex:1;min-height:0;position:relative;overflow:auto;background:#05324f;direction:ltr;overscroll-behavior:contain}
+#frameCanvas{position:relative;width:100%;height:100%;min-height:100px;background:#063b5e url("../assets/background%20PC.png") center top / contain no-repeat}
+#previewFrame{position:absolute;top:0;left:0;width:100%;height:100%;border:0;background:#e8f4f6;transform-origin:top left;display:block}
+#zoomButton[hidden]{display:none!important}
+.toolbar button[aria-pressed="true"]{background:#efcb80}
+@media(max-width:620px){#previewViewport{min-height:0}}
+@media(max-width:620px){body{padding:10px}.login{margin:4vh auto;padding:18px}.toolbar{gap:5px}.toolbar .title{width:100%;margin:0}.toolbar button{padding:6px 9px;font-size:13px}.preview-note{font-size:11px}}
+</style>
+</head>
+<body>
+<main id="login" class="login">
+  <div class="mark" aria-hidden="true">⚙️</div>
+  <h1>معاينة المالك الخاصة</h1>
+  <p class="muted">للدخول إلى نسخة المراجعة، سجّل أولًا بحساب Google الخاص بمالك التطبيق، ثم أدخل رمز Admin الحالي المكوّن من 6 أرقام.</p>
+  <div id="googleButton"></div>
+  <form id="pinPanel" hidden autocomplete="off">
+    <label for="adminCode">رمز Admin الحالي</label>
+    <input id="adminCode" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="off" required placeholder="••••••">
+    <button id="unlock" class="primary" type="submit">🔓 فتح المعاينة</button>
+    <p class="muted">عند استخدام الرمز أول مرة، تحفظ خدمة المراجعة بصمته الآمنة لحساب المالك فقط. لا يُنشأ رمز بديل.</p>
+  </form>
+  <p id="status" role="status" aria-live="polite">جار تحميل تسجيل الدخول...</p>
+  <a class="back" href="../">العودة إلى شاشة الصيانة</a>
+</main>
+<section id="review" hidden aria-label="مساحة معاينة Admin">
+  <header class="toolbar">
+    <div class="title">🔒 معاينة المالك — رحلتي مع الإنجليزية</div>
+    <button type="button" id="appTab" aria-pressed="true">التطبيق الكامل</button>
+    <button type="button" id="gamesTab" aria-pressed="false" hidden>🎮 الألعاب والشارات (10)</button>
+    <button type="button" id="badgesTab" aria-pressed="false" hidden>🏅 صور الشارات الأصلية</button>
+    <button type="button" id="phoneMode" aria-pressed="true">📱 الهاتف</button>
+    <button type="button" id="desktopMode" aria-pressed="false">🖥️ شاشة الكمبيوتر</button>
+    <button type="button" id="zoomButton" hidden>🔎 تكبير 100%</button>
+    <button type="button" id="exit">إنهاء المعاينة</button>
+  </header>
+  <div class="preview-note">معاينة المالك الخاصة • الشارات العشر والألعاب متاحة للمراجعة بعد تسجيل Admin • لا تُمنح نجوم أو مكافآت فعلية • تقدم الطلاب يبقى دون تغيير</div>
+  <div id="previewStatus" class="preview-status" role="status" aria-live="polite" hidden></div>
+  <div id="previewViewport"><div id="frameCanvas"><iframe id="previewFrame" title="معاينة تطبيق رحلتي مع الإنجليزية" referrerpolicy="no-referrer"></iframe></div></div>
+</section>
+<script>
+(()=>{
+'use strict';
+const CLIENT_ID='825380653679-o9dn1pl3m19olr8de2edjl0hcnngm961.apps.googleusercontent.com';
+const API='https://xboracsbzikojobumcke.supabase.co/functions/v1/';
+const VERIFY=API+'mej-owner-verify', GATE=API+'mej-owner-preview-gate', CONTENT=API+'mej-owner-preview-content';
+const $=id=>document.getElementById(id);
+let credential=null,reviewSession=null,blobURL=null,fullHTML=null,activeTab=null,busy=false,screenMode="phone",zoomed=false,previewStage="";
+function say(message){$('status').textContent=message}
+function previewStatus(message,kind="info"){$("previewStatus").textContent=message;$("previewStatus").dataset.kind=kind;$("previewStatus").hidden=false}
+function previewStageLabel(stage){return stage==="fetch"?"جلب المحتوى من خدمة المراجعة":stage==="prelude"?"معالجة محتوى التطبيق والتحقق من مواضع prelude()":stage==="iframe"?"عرض التطبيق داخل iframe":"مرحلة غير محددة"}
+function hideAccess(){credential=null;reviewSession=null;fullHTML=null;$('pinPanel').hidden=true;$('review').hidden=true;$('login').hidden=false;window.__MEJ_ADMIN_PREVIEW_ACTIVE=false;}
+async function readJSON(r){try{return await r.json()}catch{return {}}}
+async function verifyGoogle(response){
+ hideAccess();
+ $('googleButton').hidden=false;
+ const token=response?.credential;
+ if(typeof token!=='string'||token.length>8192){sessionStorage.removeItem('MEJ_OWNER_ACCESS_V1');savedCredential=null;say('تعذر تسجيل الدخول بواسطة Google.');return}
+ say('جار التحقق من حساب المالك...');
+ try{
+   const r=await fetch(VERIFY,{method:'GET',mode:'cors',cache:'no-store',credentials:'omit',headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)});
+   const data=await readJSON(r);
+   if(!r.ok||data.ok!==true||data.role!=='owner'||data.email!=='rouhous@gmail.com'){sessionStorage.removeItem('MEJ_OWNER_ACCESS_V1');savedCredential=null;say('هذا الحساب غير مخوّل بمراجعة التطبيق.');return}
+   credential=token;$('googleButton').hidden=true;$('pinPanel').hidden=false;say('تم التحقق من Google. أدخل رمز Admin الحالي.');
+   $('adminCode').focus();
+ }catch{sessionStorage.removeItem('MEJ_OWNER_ACCESS_V1');savedCredential=null;say('تعذر الاتصال بخدمة التحقق. تحقق من الإنترنت ثم أعد المحاولة.')}
+}
+async function gate(action,code){
+ const res=await fetch(GATE,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',
+   headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},
+   body:JSON.stringify({action,code,reviewSession}),signal:AbortSignal.timeout(20000)});
+ return {res,data:await readJSON(res)};
+}
+function prelude(html){
+ if(!/id="mej-owner-only-gate"/.test(html))throw Error('INVALID_PREVIEW_SOURCE');
+ // Remove the owner-gate stylesheet only from this isolated, authenticated preview.
+ // Its html{visibility:hidden} rule otherwise hides the app after the gate script is replaced.
+ const ownerGateStyle=/<style\b(?=[^>]*\bid=["']mej-owner-gate-style["'])[^>]*>[\s\S]*?<\/style>/i;
+ html=html.replace(ownerGateStyle,'');
+ // Server has verified the Google owner, existing Admin PIN and expiring session.
+ // Remove the original student-freemium redirect gate only inside this isolated preview.
+ const gate=/<script\s+id="mej-owner-only-gate">[\s\S]*?<\/script>/i;
+ if(!gate.test(html))throw Error('INVALID_OWNER_GATE');
+ const mark='<script>window.__MEJ_ADMIN_PREVIEW_ACTIVE=true;window.__MEJ_ACCESS_ROLE="owner";window.__MEJ_OWNER_VERIFIED_SESSION=true;window.__MEJ_PREVIEW_BASE="https://cdn.jsdelivr.net/gh/rouhous/English-Foundation@b16d233a3c38dc591457a9379905791eb75952e0";<'+'/script>';
+ html=html.replace(gate,mark);
+ // All learning stages are inspectable by the authenticated owner only inside
+ // the temporary preview document. The public student app remains unchanged.
+ const reviewUnlocks=[
+  ["function maxAllowed(p=active()){","function maxAllowed(p=active()){\n if(window.__MEJ_ADMIN_PREVIEW_ACTIVE&&window.__MEJ_ACCESS_ROLE==='owner')return 12;"],
+  ["function permitted(g){","function permitted(g){\n if(window.__MEJ_ADMIN_PREVIEW_ACTIVE&&window.__MEJ_ACCESS_ROLE==='owner')return Number.isInteger(Number(g))&&Number(g)>=0&&Number(g)<=12;"],
+  ["function mejPartUnlocked(g,part,p=active()){","function mejPartUnlocked(g,part,p=active()){\n if(window.__MEJ_ADMIN_PREVIEW_ACTIVE&&window.__MEJ_ACCESS_ROLE==='owner')return Number.isInteger(Number(g))&&Number(g)>=0&&Number(g)<=12&&(Number(part)===1||Number(part)===2);"],
+  ["const maxG=(window.__MEJ_ACCESS_ROLE==='owner'&&window.__MEJ_OWNER_VERIFIED_SESSION===true||p.diagnosed)?Math.min(cap,limit):0;","const maxG=(window.__MEJ_ACCESS_ROLE==='owner'&&window.__MEJ_OWNER_VERIFIED_SESSION===true||p.diagnosed)?Math.min(cap,limit):0;","maxG (PR #15)"]
+ ];
+ for(const [needle,label] of reviewUnlocks){
+  if(!html.includes(needle))throw Error('PREVIEW_UNLOCK_ANCHOR_MISSING:'+ (label||needle.slice(0,72)));
+ }
+ // PR #15 already contains owner-only unlock checks; the verified marker above activates them.
+ // Validate the real source anchors without rewriting those functions a second time.
+ // Blob document URLs have no usable relative file hierarchy. Without this
+ // absolute base the desktop image and companion/game assets fail to resolve.
+ const previewBase='https://cdn.jsdelivr.net/gh/rouhous/English-Foundation@b16d233a3c38dc591457a9379905791eb75952e0';
+ const previewAssets=[
+  ['src="./assets/mej-sailor-host.js"','src="'+previewBase+'/assets/mej-sailor-host.js"'],
+  ['src="./assets/mej-spaced-review-v1.js?v=20261128-spaced-4step"','src="'+previewBase+'/assets/mej-spaced-review-v1.js?v=20261128-spaced-4step"'],
+  ['src="./assets/mej-grammar-feedback-v1.js?v=20261128-grammar-map-v1"','src="'+previewBase+'/assets/mej-grammar-feedback-v1.js?v=20261128-grammar-map-v1"']
+ ];
+ for(const [from,to] of previewAssets){
+  if(!html.includes(from))throw Error('PREVIEW_ASSET_ANCHOR_MISSING:'+from);
+  html=html.replace(from,to);
+ }
+ const appBase=new URL('../',location.href).href;
+ if(!/^https:\/\//.test(appBase)||new URL(appBase).origin!==location.origin)throw Error('INVALID_PREVIEW_BASE');
+ if(!/<head(?:\s[^>]*)?>/i.test(html))throw Error('INVALID_PREVIEW_HEAD');
+ html=html.replace(/<head(?:\s[^>]*)?>/i,tag=>tag+'<base href="'+appBase+'">');
+ return html;
+}
+function applyScreenMode(){
+ const viewport=$('previewViewport'),canvas=$('frameCanvas'),frame=$('previewFrame');
+ const desktop=screenMode==='desktop';
+ $('phoneMode').setAttribute('aria-pressed',String(!desktop));
+ $('desktopMode').setAttribute('aria-pressed',String(desktop));
+ $('zoomButton').hidden=!desktop;
+ $('zoomButton').textContent=zoomed?'🔎 احتواء الشاشة':'🔎 تكبير 100%';
+ if(!desktop){
+  canvas.style.width='100%';canvas.style.height='100%';
+  frame.style.width='100%';frame.style.height='100%';frame.style.transform='none';
+ }else{
+  const width=1280;
+  const fit=Math.min(1,Math.max(.15,(viewport.clientWidth-4)/width));
+  const scale=zoomed?1:fit;
+  const height=Math.max(900,Math.ceil(Math.max(400,viewport.clientHeight-4)/scale));
+  canvas.style.width=Math.ceil(width*scale)+'px';
+  canvas.style.height=Math.ceil(height*scale)+'px';
+  frame.style.width=width+'px';frame.style.height=height+'px';
+  frame.style.transform='scale('+scale+')';
+ }
+}
+function badgesHTML(){
+ // An owner-only review of the progression, not a release of final badge art.
+ const names=['خصب','صحار','ميناء صحار','مسقط','ميناء مطرح','صور','الدقم','جزيرة مصيرة','جزر الديمانيات','صلالة'];
+ const marks=['🧭','⛵','⚓','🏝️','🚢','🪵','🏗️','🐢','🐠','🏆'];
+ const cards=names.map((name,i)=>'<article class="badge" data-unlock="'+((i+1)*20)+'"><div class="coin">'+marks[i]+'</div><h2>المحطة '+(i+1)+'</h2><p>'+name+'</p><strong>'+((i+1)*20)+' ⭐</strong></article>').join('');
+ return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>معاينة الشارات</title><style>
+ *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#1379b1,#062c59 70%);color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+ main{max-width:1150px;margin:auto;padding:clamp(16px,3.5vw,34px)}
+ h1{font-size:clamp(26px,4vw,42px);margin:0 0 12px;color:#ffe5a8}
+ .lede{line-height:1.8;color:#ddf3ff;margin:0 0 20px}
+ .progress{background:#ffffffeb;color:#18405b;border:2px solid #e3c47b;border-radius:19px;padding:16px 20px;margin-bottom:20px}
+ .progress label{display:block;font-weight:800;margin-bottom:12px}.progress input{width:100%;accent-color:#0c8ca5}
+ .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+ .badge{border:2px solid #87a3b9;border-radius:19px;padding:15px 8px;text-align:center;background:#133d60;color:#cadde8;opacity:.6;transition:.2s}
+ .coin{display:grid;place-items:center;margin:0 auto 9px;width:clamp(58px,8vw,92px);height:clamp(58px,8vw,92px);border-radius:50%;font-size:clamp(29px,4vw,44px);background:radial-gradient(circle at 30% 20%,#fff6c7,#b78d42);box-shadow:0 6px 13px #001c3680;border:4px solid #f0d493;filter:grayscale(.8)}
+ .badge h2{font-size:17px;margin:0 0 4px}.badge p{font-size:14px;min-height:39px;margin:0 0 7px}.badge strong{color:#ffd878}
+ .badge.earned{opacity:1;background:linear-gradient(150deg,#0a6b82,#11476d);border-color:#ffe09c;box-shadow:0 7px 18px #001a3599}.badge.earned .coin{filter:none}
+ .foot{color:#d7f2fc;font-size:13px;line-height:1.8;margin-top:24px}
+ @media(max-width:790px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ @media(max-width:460px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.badge{padding:12px 5px}}
+ </style></head><body><main><h1>🏅 رحلة الشارات العُمانية</h1>
+ <p class="lede">ترتيب الوجهات مطابق لملف v11.1: عشر شارات عند 20، 40، 60 ... حتى 200 نجمة تعليمية. هذه رموز مؤقتة في معاينة GitHub؛ الصور الأصلية موجودة في حزمة v11.1 المرفقة، ولم تُدمج في الموقع بعد.</p>
+ <div class="progress"><label for="stars">جرّب عدد النجوم: <output id="currentStars">0</output> / 200 ⭐</label>
+ <input id="stars" type="range" min="0" max="200" step="20" value="0" oninput="document.getElementById('currentStars').textContent=this.value;document.querySelectorAll('[data-unlock]').forEach(x=>x.classList.toggle('earned',Number(this.value)>=Number(x.dataset.unlock)))"></div>
+ <section class="grid">${cards}</section>
+ <p class="foot">الألعاب التفاعلية مرتبطة بالشارات في التصميم المستهدف، لكن احتساب نجوم الطالب ومكافآته لا يتغير في هذه المعاينة.</p>
+ </main></body></html>`;
+}
+// MEJ_OWNER_ARCADE_FULL_ACCESS_V1: unlock the existing non-rewarding arcade demo after the
+// Google owner + Admin PIN session has been verified by the preview backend.
+function enableOwnerArcadeReview(){
+ if(!reviewSession||!credential||!(activeTab==='games'||activeTab==='badges'))return;
+ const frame=$('previewFrame');
+ let child;
+ try{child=frame.contentWindow?.document}catch(_){return}
+ if(!child||!frame.contentWindow?.MEJV11Review)return;
+ const slider=child.getElementById('badgeCount');
+ if(!slider)return;
+ if(Number(slider.value)!==10){
+  slider.value='10';
+  slider.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ const closeBadge=child.getElementById('closeBadge');
+ if(closeBadge&&!child.getElementById('badgeShade')?.hidden)closeBadge.click();
+ const note=child.getElementById('mejOwnerPreviewStatus')||child.createElement('p');
+ note.id='mejOwnerPreviewStatus';
+ note.textContent='🔓 وضع Admin: جميع الشارات العشر والألعاب متاحة للمعاينة فقط؛ لا تتغير نجوم الطلاب.';
+ note.style.cssText='font:800 13px/1.7 Tahoma,sans-serif;color:#ffe2a1;text-align:center;margin:8px auto;';
+ const board=child.querySelector('.shell')||child.querySelector('main');
+ if(board&&!note.isConnected)board.prepend(note);
+}
+$('previewFrame').addEventListener('load',()=>{
+ if(activeTab==='app'&&$('previewFrame').srcdoc)previewStatus('اكتمل تحميل مستند التطبيق داخل iframe.','success');
+ enableOwnerArcadeReview();
+});
+$('previewFrame').addEventListener('error',()=>previewStatus('حدث خطأ أثناء تحميل iframe. افحص اتصال ملفات التطبيق.','error'));
+function showFrame(tab){
+ if(!reviewSession||!fullHTML)return;
+ const frame=$('previewFrame');
+ activeTab=tab;
+ for(const id of ['appTab','gamesTab','badgesTab'])$(id).setAttribute('aria-pressed',String(id===tab+'Tab'));
+ frame.removeAttribute('srcdoc');
+ frame.src='about:blank';
+ if(tab==='app'){
+  frame.title='معاينة التطبيق الكامل';
+  // Prefer srcdoc to avoid blank/blob-URL frame failures observed in mobile preview.
+  // The absolute <base> inserted by prelude() resolves existing PC background, dhow,
+  // child, islands, fort and other app assets against the original deployment.
+  try{frame.srcdoc=fullHTML;}catch(err){
+   if(!blobURL)throw new Error('IFRAME_SRCDOC_FAILED: '+(err?.message||String(err)));
+   try{frame.src=blobURL;previewStatus('تعذر العرض عبر srcdoc؛ تم استخدام مسار Blob الاحتياطي.','info');}
+   catch(fallbackError){throw new Error('IFRAME_BLOB_FALLBACK_FAILED: '+(fallbackError?.message||String(fallbackError)));}
+  }
+ }else if(tab==='games'){
+  frame.title='معاينة الألعاب التفاعلية';
+  frame.src='../coastal-arcade/index.html?mode=owner';
+ }else if(tab==='badges'){
+  frame.title='معاينة الشارات العمانية';
+  frame.src='../coastal-arcade/index.html?mode=owner#stations';
+ }
+ $('previewViewport').scrollTo(0,0);
+ applyScreenMode();
+}
+async function openPreview(){
+ previewStage='fetch';
+ say('جار جلب محتوى المعاينة...');
+ previewStatus('1/3 — جار جلب محتوى التطبيق من خدمة المراجعة.','info');
+ try{
+  const r=await fetch(CONTENT,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',
+   headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},
+   body:JSON.stringify({action:'preview-content',reviewSession}),
+   signal:AbortSignal.timeout(30000)});
+  if(!r.ok)throw new Error('CONTENT_FETCH_HTTP_'+r.status);
+  const raw=await r.text();
+  if(!raw||raw.length<1000)throw new Error('CONTENT_BODY_EMPTY_OR_TRUNCATED');
+  previewStage='prelude';
+  previewStatus('2/3 — تم جلب المحتوى. جار التحقق من مواضع prelude() وتهيئة نسخة المالك.','info');
+  fullHTML=prelude(raw);
+  sessionStorage.setItem('MEJ_OWNER_ACCESS_V1',credential);
+  if(blobURL)URL.revokeObjectURL(blobURL);
+  blobURL=URL.createObjectURL(new Blob([fullHTML],{type:'text/html'}));
+  window.__MEJ_ADMIN_PREVIEW_ACTIVE=true;
+  $('login').hidden=true;$('review').hidden=false;
+  $('gamesTab').hidden=false;$('badgesTab').hidden=false;
+  screenMode='phone';zoomed=false;
+  previewStage='iframe';
+  previewStatus('3/3 — اكتملت المعالجة. جار عرض التطبيق داخل iframe.','info');
+  showFrame('app');
+ }catch(err){err.previewStage=previewStage;throw err;}
+}
+$('pinPanel').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(busy||!credential)return;
+ const code=$('adminCode').value.trim();
+ if(!/^[0-9]{6}$/.test(code)){say('الرمز يتكون من 6 أرقام.');return}
+ busy=true;$('unlock').disabled=true;say('جار التحقق من رمز Admin...');
+ try{
+  let result=await gate('unlock',code);
+  // First owner-only enrollment registers the existing code, not a new one.
+  if(result.res.status===409&&result.data.error==='SETUP_REQUIRED')result=await gate('setup',code);
+  if(!result.res.ok||result.data.ok!==true||!/^[0-9a-f]{64}$/.test(result.data.reviewSession||'')){
+   if(result.res.status===429)say('تم إيقاف المحاولات مؤقتًا. أعد المحاولة لاحقًا.');
+   else say('رمز Admin غير صحيح أو تعذر التحقق منه.');
+   return;
+  }
+  reviewSession=result.data.reviewSession;
+  $('adminCode').value='';
+  await openPreview();
+ }catch(err){
+  const stage=err?.previewStage||previewStage||'unknown';
+  const detail=String(err?.message||err||'UNKNOWN_ERROR').slice(0,180);
+  const message='فشل في مرحلة: '+previewStageLabel(stage)+' — '+detail;
+  say(message);previewStatus(message,'error');
+ }finally{busy=false;$('unlock').disabled=false}
+});
+window.addEventListener('message',event=>{
+ if(!reviewSession||activeTab!=='games'||event.origin!==location.origin||event.source!==$('previewFrame').contentWindow)return;
+ if(event.data?.type==='mej:arcade-ready')event.source.postMessage({type:'mej:arcade-init',stageStars:200,stage:12},location.origin);
+ if(event.data?.type==='mej:arcade-close')showFrame('app');
+});
+$('appTab').addEventListener('click',()=>showFrame('app'));
+$('gamesTab').addEventListener('click',()=>showFrame('games'));
+$('badgesTab').addEventListener('click',()=>showFrame('badges'));
+$('phoneMode').addEventListener('click',()=>{screenMode='phone';zoomed=false;applyScreenMode()});
+$('desktopMode').addEventListener('click',()=>{screenMode='desktop';zoomed=false;applyScreenMode()});
+$('zoomButton').addEventListener('click',()=>{zoomed=!zoomed;applyScreenMode()});
+window.addEventListener('resize',applyScreenMode);
+async function exit(){
+ const old=reviewSession;
+ $('previewFrame').src='about:blank';
+ if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}
+ if(credential&&old){try{await gate('logout')}catch{}}
+ sessionStorage.removeItem('MEJ_OWNER_ACCESS_V1');
+ hideAccess();
+ location.replace('../');
+}
+$('exit').addEventListener('click',exit);
+window.addEventListener('pagehide',()=>{sessionStorage.removeItem('MEJ_OWNER_ACCESS_V1');});
+let savedCredential=sessionStorage.getItem('MEJ_OWNER_ACCESS_V1');
+if(savedCredential){$('googleButton').hidden=true;verifyGoogle({credential:savedCredential});}
+let checks=0;
+const loader=setInterval(()=>{
+ if(savedCredential){clearInterval(loader);return;}
+ if(window.google?.accounts?.id){
+  clearInterval(loader);
+  try{
+   google.accounts.id.initialize({client_id:CLIENT_ID,callback:verifyGoogle,auto_select:false,cancel_on_tap_outside:true});
+   google.accounts.id.renderButton($('googleButton'),{type:'standard',theme:'outline',size:'large',shape:'pill',text:'signin_with',width:270});
+   say('سجّل الدخول بحساب المالك.');
+  }catch{say('تعذر تشغيل تسجيل الدخول باستخدام Google.')}
+ }else if(++checks>65){clearInterval(loader);say('تعذر تحميل Google. تحقق من اتصال الإنترنت.')}
+},180);
+})();
+</script>
+</body></html>

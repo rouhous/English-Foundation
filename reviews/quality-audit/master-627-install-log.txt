@@ -1,0 +1,1 @@
+LEGACY_RECONCILE {"sourceWords":627,"availableInCurrentImageBank":627,"missingImagesFromCurrentBank":0,"alreadyPresentInSourceStages":22,"insertedUniqueWords":605,"insertedStagePlacements":704}

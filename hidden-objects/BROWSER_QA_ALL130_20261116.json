@@ -1,0 +1,11 @@
+{
+  "version": "2026-11-16",
+  "status": "passed",
+  "testedScenes": 130,
+  "sourceCommit": "7454b70f0d4565d3096753565c6bab5d3199530e",
+  "scope": "Every one of the 130 hidden-object stage/badge scenes in Chromium at 390x844",
+  "qa": "Chromium/Playwright viewport 390x844",
+  "deviceTesting": "not completed",
+  "rewardsEnabled": false,
+  "checkedAt": "2026-12-15T06:25:27.108801+00:00"
+}

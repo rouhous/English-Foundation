@@ -231,7 +231,65 @@
     $('activeTitle').textContent = st.owner ? 'حساب المالك' : 'حسابك مفعّل';
     $('studentCodeBox').classList.add('hide'); $('copyStudentCode').classList.add('hide');
     $('activeStatus').textContent = st.owner ? '' : (st.has_code ? '' : 'لا يوجد رمز طلاب بعد. اكتب ستة أرقام واحفظها.');
+    const cb = document.getElementById('codeBlock'); if (cb) cb.classList.toggle('hide', !!st.owner);
+    loadRoster();
   }
+  function relDays(iso){
+    const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+    if (!isFinite(d)) return '—';
+    if (d <= 0) return 'اليوم';
+    if (d === 1) return 'أمس';
+    if (d < 30) return 'قبل ' + ar(d) + ' يوم';
+    return 'قبل ' + ar(Math.floor(d / 30)) + ' شهر';
+  }
+  const maskName = (n) => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' …' : (p[0] || '—'); };
+  function studentRow(st, masked){
+    const el = document.createElement('div'); el.className = 'stu';
+    const stopped = (Date.now() - new Date(st.updated).getTime()) / 86400000 > 14;
+    el.innerHTML = '<div class="stu-top"><b>' + esc(masked ? maskName(st.name) : (st.name || 'طالب')) + '</b>' +
+      (stopped ? '<span class="chip no">متوقف</span>' : '<span class="chip ok">نشيط</span>') + '</div>' +
+      '<div class="stu-meta">' + esc(st.class || '—') + ' · ' + ar(st.stars || 0) + ' نقطة · المرحلة ' + ar(st.level || 0) + ' · آخر نشاط ' + esc(relDays(st.updated)) + '</div>';
+    const det = document.createElement('div'); det.className = 'stu-det hide';
+    const pct = st.attempts ? Math.round(100 * (st.correct || 0) / st.attempts) : null;
+    det.innerHTML = '<div class="kv"><span>المحاولات</span><b>' + ar(st.attempts || 0) + '</b></div>' +
+      '<div class="kv"><span>نسبة الإجابات الصحيحة</span><b>' + (pct == null ? '—' : ar(pct) + '٪') + '</b></div>' +
+      '<div class="kv"><span>المهارات المتقنة</span><b>' + ar(st.mastered || 0) + '</b></div>' +
+      '<div class="kv"><span>محاولات هذا الأسبوع</span><b>' + ar(st.weekly || 0) + '</b></div>' +
+      '<div class="kv"><span>التشخيص</span><b>' + (st.diagnostic ? 'تم' : 'لم يتم') + '</b></div>' +
+      '<div class="kv"><span>مراحل تحت ٥٠٪</span><b>' + ((st.weak && st.weak.length) ? st.weak.slice(0, 8).map(ar).join(' · ') : 'لا شيء') + '</b></div>';
+    el.appendChild(det);
+    el.onclick = () => det.classList.toggle('hide');
+    return el;
+  }
+  async function loadRoster(){
+    const host = document.getElementById('roster');
+    if (!host) return;
+    host.textContent = 'جار تحميل الطلاب…';
+    try {
+      const d = await call('roster');
+      const r = d.roster || { groups: [] };
+      const groups = r.groups || [];
+      const all = groups.reduce((a, g) => a.concat(g.students || []), []);
+      host.replaceChildren();
+      const totals = document.createElement('div'); totals.className = 'pill';
+      const days = (s) => (Date.now() - new Date(s.updated).getTime()) / 86400000;
+      const active = all.filter((s) => days(s) <= 7).length;
+      const stopped = all.filter((s) => days(s) > 14).length;
+      const avg = all.length ? Math.round(all.reduce((a, s) => a + (s.stars || 0), 0) / all.length) : 0;
+      totals.innerHTML = '<b>' + ar(all.length) + '</b> طالبًا · نشيط في ٧ أيام: <b>' + ar(active) + '</b> · متوقف أكثر من ١٤ يوم: <b>' + ar(stopped) + '</b> · متوسط النقاط: <b>' + ar(avg) + '</b>';
+      host.appendChild(totals);
+      if (!all.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'لا يوجد طلاب مسجّلون بعد.'; host.appendChild(p); return; }
+      for (const g of groups) {
+        if (r.scope === 'all' || groups.length > 1) {
+          const h = document.createElement('div'); h.className = 'grp';
+          h.innerHTML = '<b>' + esc(g.teacher_name || '—') + '</b><span class="muted">' + esc(g.teacher_email || '') + ' · ' + ar(g.count || 0) + ' طالبًا · سقف الحساب ' + ar(g.seats || 0) + '</span>';
+          host.appendChild(h);
+        }
+        for (const s of (g.students || [])) host.appendChild(studentRow(s, r.scope === 'all'));
+      }
+    } catch (e) { host.textContent = 'تعذر تحميل الطلاب. حدّث الصفحة.'; }
+  }
+
   $('saveStudentCode').onclick = async () => {
     const code = ($('studentCode').value || '').replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632)).replace(/[^0-9]/g, '');
     if (!/^[0-9]{6}$/.test(code)) { $('activeStatus').textContent = 'الرمز ستة أرقام.'; return; }

@@ -266,7 +266,7 @@
       '<div class="kv"><span>المهارات المتقنة</span><b>' + ar(st.mastered || 0) + '</b></div>' +
       '<div class="kv"><span>محاولات هذا الأسبوع</span><b>' + ar(st.weekly || 0) + '</b></div>' +
       '<div class="kv"><span>التشخيص</span><b>' + (st.diagnostic ? 'تم' : 'لم يتم') + '</b></div>' +
-      '<div class="kv"><span>مراحل تحت ٥٠٪</span><b>' + ((st.weak && st.weak.length) ? st.weak.slice(0, 8).map(ar).join(' · ') : 'لا شيء') + '</b></div>';
+      '<div class="kv"><span>مراحل تحت ٥٠٪</span><b>' + ((st.weak && st.weak.length) ? st.weak.slice(0, 8).map(ar).join('، ') : 'لا شيء') + '</b></div>';
     el.appendChild(det);
     el.onclick = () => det.classList.toggle('hide');
     return el;
@@ -304,6 +304,7 @@
           if (g.teacher_email) bits.push(esc(g.teacher_email)); else bits.push('طلاب على ترخيص المالك، بلا حساب معلم مرتبط');
           bits.push(glive ? ar(glive) + ' مسجّلًا' : '');
           bits.push(gtrial ? ar(gtrial) + ' مستوردًا' : '');
+          if (!glive && !gtrial) bits.push('لا طلاب بعد');
           bits.push(g.seats == null ? 'سقف غير محدود' : 'سقف الحساب ' + ar(g.seats));
           const h = document.createElement('div'); h.className = 'grp';
           h.innerHTML = '<b>' + (g.teacher_name ? esc(g.teacher_name) : 'بلا حساب معلم') + '</b><span class="muted">' + bits.filter(Boolean).join(' · ') + '</span>';

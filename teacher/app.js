@@ -232,6 +232,7 @@
     $('studentCodeBox').classList.add('hide'); $('copyStudentCode').classList.add('hide');
     $('activeStatus').textContent = st.owner ? '' : (st.has_code ? '' : 'لا يوجد رمز طلاب بعد. اكتب ستة أرقام واحفظها.');
     const cb = document.getElementById('codeBlock'); if (cb) cb.classList.toggle('hide', !!st.owner);
+    const sn = document.getElementById('seatsNote'); if (sn) sn.classList.toggle('hide', !!st.owner || !sn.textContent);
     loadRoster();
   }
   function relDays(iso){
@@ -243,14 +244,15 @@
     return 'قبل ' + ar(Math.floor(d / 30)) + ' شهر';
   }
   const maskName = (n) => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' …' : (p[0] || '—'); };
+  const clsLabel = (c) => { const t = String(c == null ? '' : c).trim(); return t ? ('الصف ' + t.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d])) : 'الصف —'; };
   function studentRow(st, masked){
     const el = document.createElement('div'); el.className = 'stu';
     const trial = st.kind === 'trial';
     const stopped = (Date.now() - new Date(st.updated).getTime()) / 86400000 > 14;
     const chip = trial ? '<span class="chip">مستورد</span>' : (stopped ? '<span class="chip no">متوقف</span>' : '<span class="chip ok">نشيط</span>');
     const meta = trial
-      ? esc(st.class || '—') + ' · ' + ar(st.stars || 0) + ' نقطة · المرحلة ' + ar(st.level || 0) + ' · صف مستورد من ملف'
-      : esc(st.class || '—') + ' · ' + ar(st.stars || 0) + ' نقطة · المرحلة ' + ar(st.level || 0) + ' · آخر نشاط ' + esc(relDays(st.updated));
+      ? clsLabel(st.class) + ' · ' + ar(st.stars || 0) + ' نقطة · المرحلة ' + ar(st.level || 0) + ' · صف مستورد من ملف'
+      : clsLabel(st.class) + ' · ' + ar(st.stars || 0) + ' نقطة · المرحلة ' + ar(st.level || 0) + ' · آخر نشاط ' + esc(relDays(st.updated));
     el.innerHTML = '<div class="stu-top"><b>' + esc(masked ? maskName(st.name) : (st.name || 'طالب')) + '</b>' + chip + '</div>' +
       '<div class="stu-meta">' + meta + '</div>';
     const det = document.createElement('div'); det.className = 'stu-det hide';
@@ -290,6 +292,9 @@
         (imported ? ' · <b>' + ar(imported) + '</b> مستوردًا من ملف' : '') +
         ' · نشيط في ٧ أيام: <b>' + ar(active) + '</b> · متوقف أكثر من ١٤ يوم: <b>' + ar(stopped) + '</b> · متوسط النقاط: <b>' + ar(avg) + '</b>';
       host.appendChild(totals);
+      const src = document.createElement('p'); src.className = 'muted';
+      src.textContent = 'المصدر: سجل تقدّم الطلاب في قاعدة البوابة (' + ar(live.length) + ' صفًا)' + (imported ? ' + ملف المدرسة المستورد (' + ar(imported) + ' صفوف)' : '') + '. الأسماء مقنّعة في عرض المالك.';
+      host.appendChild(src);
       if (!all.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'لا يوجد طلاب مسجّلون بعد.'; host.appendChild(p); return; }
       for (const g of groups) {
         if (r.scope === 'all' || groups.length > 1) {

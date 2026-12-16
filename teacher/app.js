@@ -224,7 +224,7 @@
     host.appendChild(kv('الحساب', s.email || '—'));
     const unlimited = st.students == null;
     host.appendChild(kv('الباقة', st.owner ? 'حساب المالك · بلا حدود' : (plan ? plan.label_ar : 'حتى ' + ar(st.students) + ' طالبًا') + (cfg.period_ar ? ' · ' + cfg.period_ar : '')));
-    host.appendChild(kv('المقاعد المستعملة', unlimited ? ar(st.used || 0) + ' طالبًا' : ar(st.used || 0) + ' من ' + ar(st.students || 0)));
+    if (!st.owner) host.appendChild(kv('المقاعد المستعملة', unlimited ? ar(st.used || 0) + ' طالبًا' : ar(st.used || 0) + ' من ' + ar(st.students || 0)));
     if (st.school_name) host.appendChild(kv('المدرسة', st.school_name));
     const stu = document.getElementById('myStudents');
     if (stu) stu.classList.toggle('hide', !!st.owner);
@@ -245,13 +245,21 @@
   const maskName = (n) => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' …' : (p[0] || '—'); };
   function studentRow(st, masked){
     const el = document.createElement('div'); el.className = 'stu';
+    const trial = st.kind === 'trial';
     const stopped = (Date.now() - new Date(st.updated).getTime()) / 86400000 > 14;
-    el.innerHTML = '<div class="stu-top"><b>' + esc(masked ? maskName(st.name) : (st.name || 'طالب')) + '</b>' +
-      (stopped ? '<span class="chip no">متوقف</span>' : '<span class="chip ok">نشيط</span>') + '</div>' +
-      '<div class="stu-meta">' + esc(st.class || '—') + ' · ' + ar(st.stars || 0) + ' نقطة · المرحلة ' + ar(st.level || 0) + ' · آخر نشاط ' + esc(relDays(st.updated)) + '</div>';
+    const chip = trial ? '<span class="chip">مستورد</span>' : (stopped ? '<span class="chip no">متوقف</span>' : '<span class="chip ok">نشيط</span>');
+    const meta = trial
+      ? esc(st.class || '—') + ' · ' + ar(st.stars || 0) + ' نقطة · المرحلة ' + ar(st.level || 0) + ' · صف مستورد من ملف'
+      : esc(st.class || '—') + ' · ' + ar(st.stars || 0) + ' نقطة · المرحلة ' + ar(st.level || 0) + ' · آخر نشاط ' + esc(relDays(st.updated));
+    el.innerHTML = '<div class="stu-top"><b>' + esc(masked ? maskName(st.name) : (st.name || 'طالب')) + '</b>' + chip + '</div>' +
+      '<div class="stu-meta">' + meta + '</div>';
     const det = document.createElement('div'); det.className = 'stu-det hide';
     const pct = st.attempts ? Math.round(100 * (st.correct || 0) / st.attempts) : null;
-    det.innerHTML = '<div class="kv"><span>المحاولات</span><b>' + ar(st.attempts || 0) + '</b></div>' +
+    det.innerHTML = trial
+      ? '<div class="kv"><span>المصدر</span><b>ملف مستورد، بلا نشاط في التطبيق</b></div>' +
+        '<div class="kv"><span>النقاط</span><b>' + ar(st.stars || 0) + '</b></div>' +
+        '<div class="kv"><span>أعلى مرحلة</span><b>' + ar(st.level || 0) + '</b></div>'
+      : '<div class="kv"><span>المحاولات</span><b>' + ar(st.attempts || 0) + '</b></div>' +
       '<div class="kv"><span>نسبة الإجابات الصحيحة</span><b>' + (pct == null ? '—' : ar(pct) + '٪') + '</b></div>' +
       '<div class="kv"><span>المهارات المتقنة</span><b>' + ar(st.mastered || 0) + '</b></div>' +
       '<div class="kv"><span>محاولات هذا الأسبوع</span><b>' + ar(st.weekly || 0) + '</b></div>' +
@@ -273,16 +281,27 @@
       host.replaceChildren();
       const totals = document.createElement('div'); totals.className = 'pill';
       const days = (s) => (Date.now() - new Date(s.updated).getTime()) / 86400000;
-      const active = all.filter((s) => days(s) <= 7).length;
-      const stopped = all.filter((s) => days(s) > 14).length;
-      const avg = all.length ? Math.round(all.reduce((a, s) => a + (s.stars || 0), 0) / all.length) : 0;
-      totals.innerHTML = '<b>' + ar(all.length) + '</b> طالبًا · نشيط في ٧ أيام: <b>' + ar(active) + '</b> · متوقف أكثر من ١٤ يوم: <b>' + ar(stopped) + '</b> · متوسط النقاط: <b>' + ar(avg) + '</b>';
+      const live = all.filter((s) => s.kind !== 'trial');
+      const imported = all.length - live.length;
+      const active = live.filter((s) => days(s) <= 7).length;
+      const stopped = live.filter((s) => days(s) > 14).length;
+      const avg = live.length ? Math.round(live.reduce((a, s) => a + (s.stars || 0), 0) / live.length) : 0;
+      totals.innerHTML = '<b>' + ar(live.length) + '</b> مسجّلًا في التطبيق' +
+        (imported ? ' · <b>' + ar(imported) + '</b> مستوردًا من ملف' : '') +
+        ' · نشيط في ٧ أيام: <b>' + ar(active) + '</b> · متوقف أكثر من ١٤ يوم: <b>' + ar(stopped) + '</b> · متوسط النقاط: <b>' + ar(avg) + '</b>';
       host.appendChild(totals);
       if (!all.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'لا يوجد طلاب مسجّلون بعد.'; host.appendChild(p); return; }
       for (const g of groups) {
         if (r.scope === 'all' || groups.length > 1) {
+          const glive = (g.students || []).filter((s) => s.kind !== 'trial').length;
+          const gtrial = (g.students || []).length - glive;
+          const bits = [];
+          if (g.teacher_email) bits.push(esc(g.teacher_email)); else bits.push('طلاب على ترخيص المالك، بلا حساب معلم مرتبط');
+          bits.push(glive ? ar(glive) + ' مسجّلًا' : '');
+          bits.push(gtrial ? ar(gtrial) + ' مستوردًا' : '');
+          bits.push(g.seats == null ? 'سقف غير محدود' : 'سقف الحساب ' + ar(g.seats));
           const h = document.createElement('div'); h.className = 'grp';
-          h.innerHTML = '<b>' + esc(g.teacher_name || '—') + '</b><span class="muted">' + esc(g.teacher_email || '') + ' · ' + ar(g.count || 0) + ' طالبًا · سقف الحساب ' + ar(g.seats || 0) + '</span>';
+          h.innerHTML = '<b>' + (g.teacher_name ? esc(g.teacher_name) : 'بلا حساب معلم') + '</b><span class="muted">' + bits.filter(Boolean).join(' · ') + '</span>';
           host.appendChild(h);
         }
         for (const s of (g.students || [])) host.appendChild(studentRow(s, r.scope === 'all'));

@@ -430,7 +430,7 @@ function questionsText(n){
 }
 function skillFractionText(skill){
  return errorsText(skill.wrong)+' في '+questionsText(skill.questions)+
-  ' · لم يتقن '+skill.unresolved+' من '+questionsText(skill.questions)+' · أتقن '+skill.mastered+' لاحقًا'
+  ' · لم يتقن '+skill.unresolved+' من '+skill.questions+' · أتقن '+skill.mastered+' لاحقًا'
 }
 function skillRow(skill,rank,exam){
  const row=node('div','weakRow'),head=node('div','weakHead');
@@ -484,6 +484,7 @@ function attachStudentWeakness(host,s){
   const items=Array.isArray(report.items)?report.items.length:0;
   const profile=skillProfile(report,catalogValue);
   const enough=attempts>=WEAKNESS_MIN_ATTEMPTS&&items>=WEAKNESS_MIN_QUESTIONS;
+  body.append(node('p','notice','ترتيب المهارات: عدد الأسئلة التي لم يتقنها الطالب، ثم عدد أسئلتها التي فيها أخطاء، ثم مرات الخطأ.'));
   body.append(node('p','notice','محاولات الطالب منذ التسجيل: '+attempts+' · أخطاء مسجّلة: '+wrongAttempts+' في '+questionsText(items)+' · الأسئلة مصنّفة بمهارات التطبيق الخمس · البيانات مبلّغة من جهاز الطالب، لا تصحيحًا على الخادم.'));
   if(!Object.keys(catalogValue).length&&items){
    body.append(node('p','warning','تعذر تحميل فهرس الأسئلة الذي يحدد مهارة كل سؤال، لذلك لا يمكن تقسيم الأخطاء بحسب المهارة الآن. أعد المحاولة بعد قليل.'));

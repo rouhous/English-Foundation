@@ -421,10 +421,16 @@ function errorsText(n){
  if(value<=10)return value+' أخطاء';
  return value+' خطأً'
 }
+function questionsText(n){
+ const value=integer(n);
+ if(value===1)return 'سؤال واحد';
+ if(value===2)return 'سؤالان';
+ if(value<=10)return value+' أسئلة';
+ return value+' سؤالًا'
+}
 function skillFractionText(skill){
- const questions=skill.questions;
- return errorsText(skill.wrong)+' في '+questions+' '+(questions===1?'سؤال':'أسئلة')+
-  ' · لم يتقن '+skill.unresolved+' من '+questions+' · أتقن '+skill.mastered+' لاحقًا'
+ return errorsText(skill.wrong)+' في '+questionsText(skill.questions)+
+  ' · لم يتقن '+skill.unresolved+' من '+questionsText(skill.questions)+' · أتقن '+skill.mastered+' لاحقًا'
 }
 function skillRow(skill,rank,exam){
  const row=node('div','weakRow'),head=node('div','weakHead');
@@ -478,7 +484,7 @@ function attachStudentWeakness(host,s){
   const items=Array.isArray(report.items)?report.items.length:0;
   const profile=skillProfile(report,catalogValue);
   const enough=attempts>=WEAKNESS_MIN_ATTEMPTS&&items>=WEAKNESS_MIN_QUESTIONS;
-  body.append(node('p','notice','محاولات الطالب منذ التسجيل: '+attempts+' · أخطاء مسجّلة: '+wrongAttempts+' في '+items+' سؤالًا · الأسئلة مصنّفة بمهارات التطبيق الخمس · البيانات مبلّغة من جهاز الطالب، لا تصحيحًا على الخادم.'));
+  body.append(node('p','notice','محاولات الطالب منذ التسجيل: '+attempts+' · أخطاء مسجّلة: '+wrongAttempts+' في '+questionsText(items)+' · الأسئلة مصنّفة بمهارات التطبيق الخمس · البيانات مبلّغة من جهاز الطالب، لا تصحيحًا على الخادم.'));
   if(!Object.keys(catalogValue).length&&items){
    body.append(node('p','warning','تعذر تحميل فهرس الأسئلة الذي يحدد مهارة كل سؤال، لذلك لا يمكن تقسيم الأخطاء بحسب المهارة الآن. أعد المحاولة بعد قليل.'));
    return
@@ -491,7 +497,7 @@ function attachStudentWeakness(host,s){
    }
    return
   }
-  if(!enough)body.append(node('div','warning','البيانات المسجّلة لا تكفي لترتيب المهارات بثقة: المحاولات '+attempts+' والأسئلة التي فيها أخطاء '+items+'. يظهر أدناه ما هو مسجّل فعلًا دون وسم «أضعف مهارة»، ويُحدَّث الحكم بعد إجابات أكثر في التطبيق (عشرة محاولات وثلاثة أسئلة فيها أخطاء على الأقل).'));
+  if(!enough)body.append(node('div','warning','البيانات المسجّلة لا تكفي لترتيب المهارات بثقة: المحاولات '+attempts+' والأسئلة التي فيها أخطاء '+questionsText(items)+'. يظهر أدناه ما هو مسجّل فعلًا دون وسم «أضعف مهارة»، ويُحدَّث الحكم بعد إجابات أكثر في التطبيق (عشرة محاولات وثلاثة أسئلة فيها أخطاء على الأقل).'));
   const ranked=[...profile.skills].filter(skill=>skill.unresolved>0)
    .sort((a,b)=>b.unresolved-a.unresolved||b.questions-a.questions||b.wrong-a.wrong);
   const qualified=ranked.filter(skill=>skill.questions>=3);

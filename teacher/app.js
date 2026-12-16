@@ -43,6 +43,7 @@
     if (!resp || typeof resp.credential !== 'string') { $('authStatus').textContent = 'تعذر تسجيل الدخول. حاول مرة أخرى.'; return; }
     token = resp.credential;
     sessionStorage.setItem(SESSION, JSON.stringify({ token, at: Date.now() }));
+    try { sessionStorage.setItem('MEJ_STAFF_LOGIN_V2', JSON.stringify({ token, at: Date.now() })); } catch (_) {}
     await boot();
   }
   function renderSignIn() {
@@ -75,7 +76,10 @@
       cfg = c.portal || {}; plans = c.plans || []; isAdmin = c.isAdmin === true; me.email = c.email;
       const s = await call('my_status');
       isAdmin = isAdmin || s.isAdmin === true; me = { email: s.email, name: s.name };
-      $('qrImg').src = cfg.qr_path || 'pay-qr.png';
+      const qr = String(cfg.qr_path || '').trim();
+      if (qr) { $('qrImg').src = qr; }
+      $('qrImg').classList.toggle('hide', !qr);
+      $('noQr').classList.toggle('hide', !!qr);
       $('periodNote').textContent = cfg.period_ar ? ('الأسعار ' + cfg.period_ar + '.') : '';
       $('payHint').textContent = cfg.transfer_hint_ar || '';
       $('seatsNote').textContent = cfg.seats_note_ar || '';
@@ -119,6 +123,7 @@
     if (!chosen) return;
     $('paySummary').innerHTML = '<b>' + esc(chosen.label_ar) + '</b> · ' + esc(money(chosen.amount_omr)) + (cfg.period_ar ? ' ' + esc(cfg.period_ar) : '');
     $('amount').value = Number(chosen.amount_omr).toFixed(3);
+    $('noQrAmount').textContent = money(chosen.amount_omr);
     $('transferDate').value = new Date().toISOString().slice(0, 10);
     $('payStatus').textContent = '';
     show('vPay');
@@ -216,10 +221,15 @@
     const kv = (k, v) => { const d = document.createElement('div'); d.className = 'kv'; d.innerHTML = '<span>' + esc(k) + '</span><b>' + esc(v) + '</b>'; return d; };
     host.appendChild(kv('المعلم', st.teacher_name || s.name || '—'));
     host.appendChild(kv('الحساب', s.email || '—'));
-    host.appendChild(kv('الباقة', (plan ? plan.label_ar : 'حتى ' + ar(st.students) + ' طالبًا') + (cfg.period_ar ? ' · ' + cfg.period_ar : '')));
-    host.appendChild(kv('المقاعد المستعملة', ar(st.used || 0) + ' من ' + ar(st.students || 0)));
+    const unlimited = st.students == null;
+    host.appendChild(kv('الباقة', st.owner ? 'حساب المالك · بلا حدود' : (plan ? plan.label_ar : 'حتى ' + ar(st.students) + ' طالبًا') + (cfg.period_ar ? ' · ' + cfg.period_ar : '')));
+    host.appendChild(kv('المقاعد المستعملة', unlimited ? ar(st.used || 0) + ' طالبًا' : ar(st.used || 0) + ' من ' + ar(st.students || 0)));
+    if (st.school_name) host.appendChild(kv('المدرسة', st.school_name));
+    const stu = document.getElementById('myStudents');
+    if (stu) stu.classList.toggle('hide', !!st.owner);
+    $('activeTitle').textContent = st.owner ? 'حساب المالك' : 'حسابك مفعّل';
     $('studentCodeBox').classList.add('hide'); $('copyStudentCode').classList.add('hide');
-    $('activeStatus').textContent = st.has_code ? '' : 'لا يوجد رمز طلاب بعد. اكتب ستة أرقام واحفظها.';
+    $('activeStatus').textContent = st.owner ? '' : (st.has_code ? '' : 'لا يوجد رمز طلاب بعد. اكتب ستة أرقام واحفظها.');
   }
   $('saveStudentCode').onclick = async () => {
     const code = ($('studentCode').value || '').replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632)).replace(/[^0-9]/g, '');

@@ -3236,6 +3236,18 @@ html.mej-comp-on body:not(.mej-quiz) [class*="mej-companion"],
 html.mej-comp-on body:not(.mej-quiz) .mej-companion,
 html.mej-comp-on body:not(.mej-quiz) #mejCompanion,
 html.mej-comp-on body:not(.mej-quiz) .mej-companion-root{display:none!important}
+
+/* V11 — الزر المعطّل: يبقى باهتًا وواضح أنه معطّل، ونصّه يُقرأ.
+   كان النص أبيض على خلفية فاتحة بشفافية .43 فلا يكاد يُرى (زر Check • تحقّق). */
+#app button:disabled, #app .btn:disabled, #app .btn[disabled],
+.btn:disabled, .btn[disabled], #builderSubmit:disabled{
+  opacity:.9!important;
+  color:#415f5b!important;
+  -webkit-text-fill-color:#415f5b!important;
+  background:#cbded9!important;
+  border-color:#b9cfc9!important;
+  text-shadow:none!important;
+}
 </style>
 <script id="mej-companion-optional">
 /* «المرافق» صار اختياريًا: مفتاح في الإعدادات (مغلق افتراضيًا)، ولا يظهر إلا أثناء حل الأنشطة. */

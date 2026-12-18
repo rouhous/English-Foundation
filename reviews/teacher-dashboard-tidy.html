@@ -59,7 +59,7 @@ select{width:100%;border:1px solid #bdd9ec;background:#f5fbff;padding:12px;borde
 <p class="notice" id="srcLine" style="margin:0"></p>
 </div>
 <section id="v-cls" class="sheet"><h2>الصفوف</h2><div class="metricGrid compactMetrics" id="clsMetrics"></div><div style="height:14px"></div><div class="classGrid compactGrid" id="clsGrid"></div></section>
-<section id="v-stu" class="sheet hide"><h2>الطلاب</h2><select id="stuClass"></select><input type="search" id="stuSearch" placeholder="ابحث باسم الطالب"><div id="stuList"></div><div id="stuDetail" class="hide"></div></section>
+<section id="v-stu" class="sheet hide"><h2>الطلاب</h2><select id="stuClass"></select><select id="stuSort"><option value="acc">الترتيب: الدقة — الأضعف أولًا</option><option value="pts">الترتيب: النقاط — الأعلى أولًا</option></select><input type="search" id="stuSearch" placeholder="ابحث باسم الطالب"><div id="stuList"></div><div id="stuDetail" class="hide"></div></section>
 <section id="v-skl" class="sheet hide"><h2>المهارات</h2><select id="sklClass"></select><button class="button" type="button" id="sklGo">احسب مهارات الصف</button><p class="notice" id="sklMsg" style="margin-top:10px">اختر صفًا ثم اضغط «احسب» — الحساب يقرأ تقارير الطلاب واحدًا واحدًا.</p><div id="sklList"></div></section>
 </div>
 <footer>رحلتي مع الإنجليزية — لوحة المعلم</footer>
@@ -113,16 +113,19 @@ function renderClasses(){var all=scoped();var g=groupBy(all);
  g.forEach(function(entry){var c=entry[0],list=entry[1];
   var la=list.filter(function(s){return acc(s)!=null});
   var a=la.length?Math.round(la.reduce(function(x,s){return x+acc(s)},0)/la.length):null;
-  var n=la.filter(function(s){return acc(s)<50}).length;
   var card=el('button','classCard compact');card.type='button';
   card.append(el('b','','الصف '+ar(c)));
   card.append(el('span','mini',ar(list.length)+' طالب · '+(a==null?'—':'متوسط '+ar(a)+'٪')));
-  card.append(el('span','chip',n?ar(n)+' تحت ٥٠٪':'ولا واحد تحت ٥٠٪'));
+
   card.onclick=function(){state.picked=c;setView('stu');$('stuClass').value=c;renderStudents()};
   host.append(card)})}
 function fillSelects(){[['stuClass','كل الصفوف'],['sklClass','كل الصفوف']].forEach(function(pair){var sel=$(pair[0]);clear(sel);var o=el('option','',pair[1]);o.value='';sel.append(o);groupBy(scoped()).forEach(function(e){var op=el('option','',e[0]);op.textContent='الصف '+ar(e[0]);op.value=e[0];sel.append(op)});sel.value=state.picked||''})}
 function setView(v){state.view=v;['cls','stu','skl'].forEach(function(k){$('v-'+k).classList.toggle('hide',k!==v)});document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===v?'true':'false')})}
-function listFor(){var c=$('stuClass').value;var q=$('stuSearch').value.trim().toLowerCase();return scoped().filter(function(s){return (!c||cls(s)===c)&&(!q||name(s).toLowerCase().indexOf(q)>-1)})}
+function listFor(){var c=$('stuClass').value;var q=$('stuSearch').value.trim().toLowerCase();var mode=$('stuSort').value;
+ var out=scoped().filter(function(s){return (!c||cls(s)===c)&&(!q||name(s).toLowerCase().indexOf(q)>-1)});
+ out.sort(function(a,b){if(mode==='pts')return b.stars-a.stars||name(a).localeCompare(name(b),'ar');
+  var x=acc(a),y=acc(b);if(x==null&&y==null)return name(a).localeCompare(name(b),'ar');if(x==null)return 1;if(y==null)return -1;return x-y||name(a).localeCompare(name(b),'ar')});
+ return out}
 function renderStudents(){var host=clear($('stuList'));var list=listFor();if(!list.length){host.append(el('p','notice','لا يوجد طلاب مطابقون.'));return}
  list.slice(0,80).forEach(function(s){var wrap=el('div','stuWrap');
   var row=el('button','row');row.type='button';row.setAttribute('aria-expanded','false');
@@ -158,7 +161,7 @@ function aggregateClass(){var c=$('sklClass').value;var list=scoped().filter(fun
 function skillType(key){var m={listening:'Listening',reading:'Reading',writing:'Writing',vocabulary:'Vocabulary',grammar:'Grammar'};return m[key]||'Listening'}
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){setView(b.getAttribute('data-v'))}});
 document.querySelectorAll('#scopeBar button').forEach(function(b){b.onclick=function(){state.scope=b.getAttribute('data-s');state.picked=null;state.openRef=null;$('stuDetail').classList.add('hide');clear($('sklList'));$('sklMsg').textContent='اختر صفًا ثم اضغط «احسب».';renderScope();renderClasses();fillSelects();renderStudents();setView(state.view)}});
-$('stuClass').onchange=renderStudents;$('stuSearch').oninput=renderStudents;$('sklGo').onclick=aggregateClass;$('reload').onclick=function(){location.reload()};
+$('stuClass').onchange=renderStudents;$('stuSort').onchange=renderStudents;$('stuSearch').oninput=renderStudents;$('sklGo').onclick=aggregateClass;$('reload').onclick=function(){location.reload()};
 (function loadLiveCss(){fetch('teacher-dashboard.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<style>([\s\S]*?)<\/style>/);if(!m)return;var st=document.createElement('style');st.textContent=m[1];document.head.appendChild(st)}).catch(function(){})})();
 if(restore()){boot()}else{gate()}
 })();

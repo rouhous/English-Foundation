@@ -4,6 +4,11 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#075caa">
 <title>لوحة المعلم — عرض منظّم</title>
 <style>
+.ownerScopeButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.ownerScopeButtons button{padding:15px 8px;border:1px solid #a9d5ed;border-radius:13px;background:#e9f5fd;color:#0b4d83;font:700 16px system-ui,Tahoma,sans-serif;cursor:pointer}
+.ownerScopeButtons button[aria-pressed="true"]{background:#075ca2;color:white;border-color:#075ca2}
+.ownerScopeButtons button:focus-visible{outline:3px solid #e7b955}
+@media(max-width:480px){.ownerScopeButtons button{font-size:14px;padding:13px 6px}}
 .hide{display:none!important}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}
 .tab{border:1px solid #a9d5ed;border-radius:13px;background:#e9f5fd;color:#0b4d83;font:700 15px system-ui,Tahoma,sans-serif;padding:14px 6px;cursor:pointer}
@@ -35,6 +40,7 @@ select{width:100%;border:1px solid #bdd9ec;background:#f5fbff;padding:12px;borde
 <div id="boot" class="sheet"><p class="notice" id="bootMsg">جار التحميل…</p><div id="gbtn" style="display:flex;justify-content:center;margin-top:10px"></div></div>
 <div id="app" class="hide">
 <div class="sheet" style="padding:12px 14px">
+<div class="ownerScopeButtons" id="scopeBar"><button type="button" data-s="private" aria-pressed="true">خاص</button><button type="button" data-s="school" aria-pressed="false">مدرسة</button></div>
 <div class="tabs"><button type="button" class="tab" data-v="cls" aria-pressed="true">حسب الصف</button><button type="button" class="tab" data-v="stu" aria-pressed="false">حسب الطالب</button><button type="button" class="tab" data-v="skl" aria-pressed="false">حسب المهارة</button></div>
 <p class="notice" id="srcLine" style="margin:0"></p>
 </div>
@@ -52,7 +58,7 @@ var DIAG='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-learning-rep
 var CLIENT='825380653679-o9dn1pl3m19olr8de2edjl0hcnngm961.apps.googleusercontent.com';
 var SESSION='MEJ_STAFF_LOGIN_V2';
 var $=function(id){return document.getElementById(id)};
-var state={token:null,owner:false,students:[],groups:[],view:'cls',picked:null};
+var state={token:null,owner:false,students:[],groups:[],view:'cls',picked:null,scope:'private'};
 var SKILLS=[['listening','الاستماع'],['reading','القراءة'],['writing','الكتابة'],['vocabulary','المفردات'],['grammar','القواعد']];
 var TYPE_SKILL={'Listening':'listening','Phonics':'listening','Blend':'listening','Reading':'reading','Spelling':'writing','Writing':'writing','Vocabulary':'vocabulary','Match':'vocabulary','Grammar':'grammar','Order':'grammar','Writing Builder':'grammar','WritingBuilder':'grammar'};
 function ar(n){return String(n==null?0:n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
@@ -73,15 +79,22 @@ function normalize(list){return list.map(function(x){return {ref:String(x.ref||'
 function boot(){var msg=$('bootMsg');msg.textContent='جار تحميل الطلاب…';
  call(PORTAL,{action:'roster'}).then(function(d){state.students=normalize(collect(d));state.groups=groupBy(state.students);$('boot').classList.add('hide');$('app').classList.remove('hide');renderAll()}).catch(function(e){msg.textContent='تعذر تحميل البيانات: '+e.message;gate()})}
 function groupBy(list){var m=new Map();list.forEach(function(s){var k=cls(s);if(!m.has(k))m.set(k,[]);m.get(k).push(s)});return Array.from(m.entries()).sort(function(a,b){return a[0].localeCompare(b[0],'ar',{numeric:true})})}
-function renderAll(){renderClasses();fillSelects();renderStudents();setView('cls')}
-function renderClasses(){var g=state.groups,all=state.students;
+function scopeOf(s){var g=String(s.group||'');if(g.indexOf('مدرسي')>-1)return 'school';return 'private'}
+function scoped(){return state.students.filter(function(s){return scopeOf(s)===state.scope})}
+function renderScope(){
+ document.querySelectorAll('#scopeBar button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-s')===state.scope?'true':'false')});
+ var n=scoped().length, g=groupBy(scoped()).length;
+ $('srcLine').textContent='النطاق: '+(state.scope==='private'?'خاص':'مدرسة')+' — '+ar(n)+' طالبًا في '+ar(g)+' صفوف.';
+}
+function renderAll(){renderScope();renderClasses();fillSelects();renderStudents();setView(state.view)}
+function renderClasses(){var all=scoped();var g=groupBy(all);
  var withAcc=all.filter(function(s){return acc(s)!=null});
  var avg=withAcc.length?Math.round(withAcc.reduce(function(a,s){return a+acc(s)},0)/withAcc.length):0;
  var low=withAcc.filter(function(s){return acc(s)<50}).length;
  var active=all.filter(function(s){var d=days(s.updated);return d!=null&&d<=7}).length;
  var m=clear($('clsMetrics'));
  [[all.length,'طالبًا'],[g.length,'صف'],[avg+'٪','متوسط الدقة'],[active,'نشيط ٧ أيام']].forEach(function(p){var d=el('div','metric');d.append(el('strong','',ar(p[0])),el('small','',p[1]));m.append(d)});
- $('srcLine').textContent='المصدر: كل الطلاب المرتبطين بالحساب ('+ar(all.length)+' طالبًا في '+ar(g.length)+' صفوف) — مدرسي وخصوصي معًا.';
+
  var host=clear($('clsGrid'));
  g.forEach(function(entry){var c=entry[0],list=entry[1];
   var la=list.filter(function(s){return acc(s)!=null});
@@ -92,9 +105,9 @@ function renderClasses(){var g=state.groups,all=state.students;
   card.append(el('span','chip',n?ar(n)+' تحت ٥٠٪':'ولا واحد تحت ٥٠٪'));
   card.onclick=function(){state.picked=c;setView('stu');$('stuClass').value=c;renderStudents()};
   host.append(card)})}
-function fillSelects(){[['stuClass','كل الصفوف'],['sklClass','كل الصفوف']].forEach(function(pair){var sel=$(pair[0]);clear(sel);var o=el('option','',pair[1]);o.value='';sel.append(o);state.groups.forEach(function(e){var op=el('option','',e[0]);op.textContent='الصف '+ar(e[0]);op.value=e[0];sel.append(op)});sel.value=state.picked||''})}
+function fillSelects(){[['stuClass','كل الصفوف'],['sklClass','كل الصفوف']].forEach(function(pair){var sel=$(pair[0]);clear(sel);var o=el('option','',pair[1]);o.value='';sel.append(o);groupBy(scoped()).forEach(function(e){var op=el('option','',e[0]);op.textContent='الصف '+ar(e[0]);op.value=e[0];sel.append(op)});sel.value=state.picked||''})}
 function setView(v){state.view=v;['cls','stu','skl'].forEach(function(k){$('v-'+k).classList.toggle('hide',k!==v)});document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===v?'true':'false')})}
-function listFor(){var c=$('stuClass').value;var q=$('stuSearch').value.trim().toLowerCase();return state.students.filter(function(s){return (!c||cls(s)===c)&&(!q||name(s).toLowerCase().indexOf(q)>-1)})}
+function listFor(){var c=$('stuClass').value;var q=$('stuSearch').value.trim().toLowerCase();return scoped().filter(function(s){return (!c||cls(s)===c)&&(!q||name(s).toLowerCase().indexOf(q)>-1)})}
 function renderStudents(){var host=clear($('stuList'));var list=listFor();if(!list.length){host.append(el('p','notice','لا يوجد طلاب مطابقون.'));return}
  list.slice(0,80).forEach(function(s){var row=el('button','row');row.type='button';
   var who=el('div','who');who.append(el('b','',name(s)),el('small','','آخر نشاط: '+rel(s.updated)));
@@ -114,13 +127,14 @@ function rankSkills(reports,cat){cat=cat||{};var map=new Map();SKILLS.forEach(fu
  reports.forEach(function(rep){(rep.items||[]).forEach(function(it){var tp=String(it.type||'')||((cat[it.id]&&cat[it.id].type)||'');var sk=TYPE_SKILL[tp];if(!sk)return;var e=map.get(sk);e.q+=num(it.questions||it.total||1);e.wrong+=num(it.wrong)})});
  var rows=Array.from(map.values()).filter(function(e){return e.q>0});rows.forEach(function(e){e.rate=e.q?Math.round(100*e.wrong/e.q):0});rows.sort(function(x,y){return y.rate-x.rate||y.wrong-x.wrong});return rows}
 function skillCard(r){var c=el('div','skill');c.append(el('b','',r.name));c.append(el('p','notice','أخطاء '+ar(r.wrong)+' في '+ar(r.q)+' سؤال · نسبة الخطأ '+ar(r.rate)+'٪'));var bar=el('div','bar'+(r.rate>=50?' low':''));var fill=el('i');fill.style.width=Math.min(100,r.rate)+'%';bar.append(fill);c.append(bar);return c}
-function aggregateClass(){var c=$('sklClass').value;var list=state.students.filter(function(s){return !c||cls(s)===c});var msg=$('sklMsg');var out=clear($('sklList'));if(!list.length){msg.textContent='ما فماش طلاب في هذا الصف.';return}
+function aggregateClass(){var c=$('sklClass').value;var list=scoped().filter(function(s){return !c||cls(s)===c});var msg=$('sklMsg');var out=clear($('sklList'));if(!list.length){msg.textContent='ما فماش طلاب في هذا الصف.';return}
  var done=0,failed=0,reports=[];msg.textContent='جار قراءة تقارير '+ar(list.length)+' طالب…';
  var next=function(i){if(i>=list.length){finish();return}var s=list[i];msg.textContent='جار القراءة… '+ar(done)+' من '+ar(list.length);loadSkills(s).then(function(rows){if(rows){reports.push({studentRef:s.ref,items:rows.map(function(r){return {type:skillType(r.key),questions:r.q,wrong:r.wrong}})})}done++;next(i+1)}).catch(function(){failed++;done++;next(i+1)})};
  var finish=function(){if(!reports.length){msg.textContent='ما توفرش ولا تقرير مهارات لهذا الصف بعد.';return}var rows=rankSkills(reports);msg.textContent='تم: '+ar(reports.length)+' طالب عندهم تقارير'+(failed?(' · '+ar(failed)+' بلا تقرير'):'')+'.';rows.forEach(function(r){out.append(skillCard(r))})};
  next(0)}
 function skillType(key){var m={listening:'Listening',reading:'Reading',writing:'Writing',vocabulary:'Vocabulary',grammar:'Grammar'};return m[key]||'Listening'}
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){setView(b.getAttribute('data-v'))}});
+document.querySelectorAll('#scopeBar button').forEach(function(b){b.onclick=function(){state.scope=b.getAttribute('data-s');state.picked=null;$('stuDetail').classList.add('hide');clear($('sklList'));$('sklMsg').textContent='اختر صفًا ثم اضغط «احسب».';renderScope();renderClasses();fillSelects();renderStudents();setView(state.view)}});
 $('stuClass').onchange=renderStudents;$('stuSearch').oninput=renderStudents;$('sklGo').onclick=aggregateClass;$('reload').onclick=function(){location.reload()};
 (function loadLiveCss(){fetch('teacher-dashboard.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<style>([\s\S]*?)<\/style>/);if(!m)return;var st=document.createElement('style');st.textContent=m[1];document.head.appendChild(st)}).catch(function(){})})();
 if(restore()){boot()}else{gate()}

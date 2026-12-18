@@ -177,8 +177,8 @@ async function onCredential(response){
    verifiedOwnerCredential=response.credential;
    sessionStorage.setItem(SESSION,JSON.stringify({token:response.credential,at:Date.now(),role:'owner'}));
    document.getElementById('roleChoice').hidden=true;
-   document.getElementById('ownerChoice').hidden=false;
-   status.textContent='';
+   status.textContent='جار فتح لوحة المعلم…';
+   location.replace('./teacher-dashboard.html');
    return;
   }
   if(data.role==='school_manager'){

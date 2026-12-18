@@ -216,11 +216,6 @@ async function openOwnerManagement(){
   status.textContent='';
  }catch(_){status.textContent='تعذر تحميل إعدادات الإدارة، أعد المحاولة.'}
 }
-document.getElementById('ownerTeacherGo').addEventListener('click',()=>{
- if(!verifiedOwnerCredential)return;
- sessionStorage.setItem('MEJ_STAFF_LOGIN_V2',JSON.stringify({token:verifiedOwnerCredential,at:Date.now(),role:'owner'}));
- location.assign('./teacher-dashboard.html');
-});
 document.getElementById('ownerBack').addEventListener('click',()=>{
  hide();showSignIn();status.textContent='';
 });

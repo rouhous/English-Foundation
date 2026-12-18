@@ -9,6 +9,10 @@
 .ownerScopeButtons button[aria-pressed="true"]{background:#075ca2;color:white;border-color:#075ca2}
 .ownerScopeButtons button:focus-visible{outline:3px solid #e7b955}
 @media(max-width:480px){.ownerScopeButtons button{font-size:14px;padding:13px 6px}}
+.metricGrid.compactMetrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:2px}
+.metricGrid.compactMetrics .metric{padding:8px 4px;border-radius:11px;text-align:center}
+.metricGrid.compactMetrics .metric strong{font-size:16px;line-height:1.25}
+.metricGrid.compactMetrics .metric small{font-size:9px;line-height:1.3;display:block;margin-top:2px}
 .classGrid.compactGrid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
 @media(max-width:600px){.classGrid.compactGrid{grid-template-columns:1fr}}
 .classGrid .classCard.compact{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:10px 12px;border-radius:12px;text-align:right}
@@ -54,7 +58,7 @@ select{width:100%;border:1px solid #bdd9ec;background:#f5fbff;padding:12px;borde
 <div class="tabs"><button type="button" class="tab" data-v="cls" aria-pressed="true">حسب الصف</button><button type="button" class="tab" data-v="stu" aria-pressed="false">حسب الطالب</button><button type="button" class="tab" data-v="skl" aria-pressed="false">حسب المهارة</button></div>
 <p class="notice" id="srcLine" style="margin:0"></p>
 </div>
-<section id="v-cls" class="sheet"><h2>الصفوف</h2><div class="metricGrid" id="clsMetrics"></div><div style="height:14px"></div><div class="classGrid compactGrid" id="clsGrid"></div></section>
+<section id="v-cls" class="sheet"><h2>الصفوف</h2><div class="metricGrid compactMetrics" id="clsMetrics"></div><div style="height:14px"></div><div class="classGrid compactGrid" id="clsGrid"></div></section>
 <section id="v-stu" class="sheet hide"><h2>الطلاب</h2><select id="stuClass"></select><input type="search" id="stuSearch" placeholder="ابحث باسم الطالب"><div id="stuList"></div><div id="stuDetail" class="hide"></div></section>
 <section id="v-skl" class="sheet hide"><h2>المهارات</h2><select id="sklClass"></select><button class="button" type="button" id="sklGo">احسب مهارات الصف</button><p class="notice" id="sklMsg" style="margin-top:10px">اختر صفًا ثم اضغط «احسب» — الحساب يقرأ تقارير الطلاب واحدًا واحدًا.</p><div id="sklList"></div></section>
 </div>
@@ -103,7 +107,7 @@ function renderClasses(){var all=scoped();var g=groupBy(all);
  var low=withAcc.filter(function(s){return acc(s)<50}).length;
  var active=all.filter(function(s){var d=days(s.updated);return d!=null&&d<=7}).length;
  var m=clear($('clsMetrics'));
- [[all.length,'طالبًا'],[g.length,'صف'],[avg+'٪','متوسط الدقة'],[active,'نشيط ٧ أيام']].forEach(function(p){var d=el('div','metric');d.append(el('strong','',ar(p[0])),el('small','',p[1]));m.append(d)});
+ [[all.length,'طالب'],[g.length,'صف'],[avg+'٪','متوسط الدقة'],[active,'نشيط ٧ أيام']].forEach(function(p){var d=el('div','metric');d.append(el('strong','',ar(p[0])),el('small','',p[1]));m.append(d)});
 
  var host=clear($('clsGrid'));
  g.forEach(function(entry){var c=entry[0],list=entry[1];

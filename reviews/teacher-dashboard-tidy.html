@@ -9,6 +9,12 @@
 .ownerScopeButtons button[aria-pressed="true"]{background:#075ca2;color:white;border-color:#075ca2}
 .ownerScopeButtons button:focus-visible{outline:3px solid #e7b955}
 @media(max-width:480px){.ownerScopeButtons button{font-size:14px;padding:13px 6px}}
+.classGrid.compactGrid{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+@media(max-width:600px){.classGrid.compactGrid{grid-template-columns:1fr}}
+.classGrid .classCard.compact{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:10px 12px;border-radius:12px;text-align:right}
+.classGrid .classCard.compact b{font-size:14px;white-space:nowrap;flex:0 0 auto}
+.classGrid .classCard.compact .mini{font-size:12px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);flex:1 1 auto}
+.classGrid .classCard.compact .chip{margin:0;font-size:11px;padding:4px 7px;white-space:nowrap;flex:0 0 auto}
 .stuWrap{margin-bottom:9px}
 .stuCard{border:1px solid #c7e2ef;border-top:0;border-radius:0 0 15px 15px;background:#fbfeff;padding:6px 15px 14px;margin-top:-9px}
 .stuCard h3{font-size:16px;margin:12px 0 8px}
@@ -48,7 +54,7 @@ select{width:100%;border:1px solid #bdd9ec;background:#f5fbff;padding:12px;borde
 <div class="tabs"><button type="button" class="tab" data-v="cls" aria-pressed="true">حسب الصف</button><button type="button" class="tab" data-v="stu" aria-pressed="false">حسب الطالب</button><button type="button" class="tab" data-v="skl" aria-pressed="false">حسب المهارة</button></div>
 <p class="notice" id="srcLine" style="margin:0"></p>
 </div>
-<section id="v-cls" class="sheet"><h2>الصفوف</h2><div class="metricGrid" id="clsMetrics"></div><div style="height:14px"></div><div class="classGrid" id="clsGrid"></div></section>
+<section id="v-cls" class="sheet"><h2>الصفوف</h2><div class="metricGrid" id="clsMetrics"></div><div style="height:14px"></div><div class="classGrid compactGrid" id="clsGrid"></div></section>
 <section id="v-stu" class="sheet hide"><h2>الطلاب</h2><select id="stuClass"></select><input type="search" id="stuSearch" placeholder="ابحث باسم الطالب"><div id="stuList"></div><div id="stuDetail" class="hide"></div></section>
 <section id="v-skl" class="sheet hide"><h2>المهارات</h2><select id="sklClass"></select><button class="button" type="button" id="sklGo">احسب مهارات الصف</button><p class="notice" id="sklMsg" style="margin-top:10px">اختر صفًا ثم اضغط «احسب» — الحساب يقرأ تقارير الطلاب واحدًا واحدًا.</p><div id="sklList"></div></section>
 </div>
@@ -104,8 +110,9 @@ function renderClasses(){var all=scoped();var g=groupBy(all);
   var la=list.filter(function(s){return acc(s)!=null});
   var a=la.length?Math.round(la.reduce(function(x,s){return x+acc(s)},0)/la.length):null;
   var n=la.filter(function(s){return acc(s)<50}).length;
-  var card=el('button','classCard');card.type='button';
-  card.append(el('strong','','الصف '+ar(c)),el('div','mini',ar(list.length)+' طالب · '+(a==null?'دقة —':'متوسط الدقة '+ar(a)+'٪')));
+  var card=el('button','classCard compact');card.type='button';
+  card.append(el('b','','الصف '+ar(c)));
+  card.append(el('span','mini',ar(list.length)+' طالب · '+(a==null?'—':'متوسط '+ar(a)+'٪')));
   card.append(el('span','chip',n?ar(n)+' تحت ٥٠٪':'ولا واحد تحت ٥٠٪'));
   card.onclick=function(){state.picked=c;setView('stu');$('stuClass').value=c;renderStudents()};
   host.append(card)})}

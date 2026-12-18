@@ -371,7 +371,7 @@ let attempts=0;const timer=setInterval(()=>{
    google.accounts.id.renderButton(document.getElementById('googleSignIn'),{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'pill',width:290});
    status.textContent='';
   }catch(_){status.textContent='تعذر تحميل تسجيل Google.'}
- }else if(++attempts>70){clearInterval(timer);status.textContent='تعذر تحميل تسجيل Google؛ تحقق من الاتصال.'}
+ }else if(++attempts>70&&attempts%75===0){try{status.textContent='جار تحميل تسجيل Google…'}catch(_){}}
 },200);
 })();
 </script>

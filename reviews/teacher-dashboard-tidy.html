@@ -9,6 +9,10 @@
 .ownerScopeButtons button[aria-pressed="true"]{background:#075ca2;color:white;border-color:#075ca2}
 .ownerScopeButtons button:focus-visible{outline:3px solid #e7b955}
 @media(max-width:480px){.ownerScopeButtons button{font-size:14px;padding:13px 6px}}
+.stuWrap{margin-bottom:9px}
+.stuCard{border:1px solid #c7e2ef;border-top:0;border-radius:0 0 15px 15px;background:#fbfeff;padding:6px 15px 14px;margin-top:-9px}
+.stuCard h3{font-size:16px;margin:12px 0 8px}
+.stuCard .kv{padding:8px 2px;font-size:13px}
 .hide{display:none!important}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}
 .tab{border:1px solid #a9d5ed;border-radius:13px;background:#e9f5fd;color:#0b4d83;font:700 15px system-ui,Tahoma,sans-serif;padding:14px 6px;cursor:pointer}
@@ -58,7 +62,7 @@ var DIAG='https://xboracsbzikojobumcke.supabase.co/functions/v1/mej-learning-rep
 var CLIENT='825380653679-o9dn1pl3m19olr8de2edjl0hcnngm961.apps.googleusercontent.com';
 var SESSION='MEJ_STAFF_LOGIN_V2';
 var $=function(id){return document.getElementById(id)};
-var state={token:null,owner:false,students:[],groups:[],view:'cls',picked:null,scope:'private'};
+var state={token:null,owner:false,students:[],groups:[],view:'cls',picked:null,scope:'private',openRef:null};
 var SKILLS=[['listening','الاستماع'],['reading','القراءة'],['writing','الكتابة'],['vocabulary','المفردات'],['grammar','القواعد']];
 var TYPE_SKILL={'Listening':'listening','Phonics':'listening','Blend':'listening','Reading':'reading','Spelling':'writing','Writing':'writing','Vocabulary':'vocabulary','Match':'vocabulary','Grammar':'grammar','Order':'grammar','Writing Builder':'grammar','WritingBuilder':'grammar'};
 function ar(n){return String(n==null?0:n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
@@ -109,17 +113,25 @@ function fillSelects(){[['stuClass','كل الصفوف'],['sklClass','كل ال�
 function setView(v){state.view=v;['cls','stu','skl'].forEach(function(k){$('v-'+k).classList.toggle('hide',k!==v)});document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===v?'true':'false')})}
 function listFor(){var c=$('stuClass').value;var q=$('stuSearch').value.trim().toLowerCase();return scoped().filter(function(s){return (!c||cls(s)===c)&&(!q||name(s).toLowerCase().indexOf(q)>-1)})}
 function renderStudents(){var host=clear($('stuList'));var list=listFor();if(!list.length){host.append(el('p','notice','لا يوجد طلاب مطابقون.'));return}
- list.slice(0,80).forEach(function(s){var row=el('button','row');row.type='button';
+ list.slice(0,80).forEach(function(s){var wrap=el('div','stuWrap');
+  var row=el('button','row');row.type='button';row.setAttribute('aria-expanded','false');
   var who=el('div','who');who.append(el('b','',name(s)),el('small','','آخر نشاط: '+rel(s.updated)));
   var a=acc(s);var pill=el('span','pts'+(a!=null&&a<50?' weak':''),ar(s.stars)+' نقطة');
-  row.append(who,pill);row.onclick=function(){openStudent(s)};host.append(row)})}
-function openStudent(s){state.picked=s;var box=$('stuDetail');box.classList.remove('hide');clear(box);
- var head=el('div','sheet');head.style.marginTop='14px';head.append(el('h2','',name(s)));
+  row.append(who,pill);
+  var card=el('div','stuCard hide');
+  row.onclick=function(){toggleStudent(s,row,card)};
+  wrap.append(row,card);host.append(wrap)})}
+function toggleStudent(s,row,card){
+ if(state.openRef===s.ref&&!card.classList.contains('hide')){card.classList.add('hide');card.replaceChildren();row.setAttribute('aria-expanded','false');state.openRef=null;return}
+ document.querySelectorAll('#stuList .stuCard').forEach(function(c){c.classList.add('hide');c.replaceChildren()});
+ document.querySelectorAll('#stuList .row').forEach(function(r){r.setAttribute('aria-expanded','false')});
+ state.openRef=s.ref;card.classList.remove('hide');row.setAttribute('aria-expanded','true');fillCard(s,card)}
+function fillCard(s,card){clear(card);
  var kv=function(k,v){var d=el('div','kv');d.append(el('span','',k),el('b','',v));return d};
  var a=acc(s);
- head.append(kv('الصف','الصف '+ar(cls(s))),kv('النقاط',ar(s.stars)),kv('الدقة',a==null?'—':ar(a)+'٪'),kv('المحاولات',ar(s.attempts)),kv('المهارات المتقنة',ar(s.mastered)),kv('آخر نشاط',rel(s.updated)));
- var skills=el('div');skills.append(el('p','notice','جار تحميل المهارات…'));head.append(skills);box.append(head);
- loadSkills(s).then(function(rows){var b=clear(skills);if(!rows){b.append(el('p','notice','ما توفرش تقرير مهارات لهذا الطالب بعد.'));return}b.append(el('h3','','المهارات — الأضعف أولًا'));rows.forEach(function(r){b.append(skillCard(r))})})}
+ card.append(kv('الصف','الصف '+ar(cls(s))),kv('النقاط',ar(s.stars)),kv('الدقة',a==null?'—':ar(a)+'٪'),kv('المحاولات',ar(s.attempts)),kv('المهارات المتقنة',ar(s.mastered)),kv('آخر نشاط',rel(s.updated)));
+ var skills=el('div');skills.append(el('p','notice','جار تحميل المهارات…'));card.append(skills);
+ loadSkills(s).then(function(rows){if(state.openRef!==s.ref)return;var b=clear(skills);if(!rows){b.append(el('p','notice','ما توفرش تقرير مهارات لهذا الطالب بعد.'));return}b.append(el('h3','','المهارات — الأضعف أولًا'));rows.forEach(function(r){b.append(skillCard(r))})})}
 var CAT=null;function loadCat(){if(!CAT)CAT=fetch('../assets/diagnostic-question-catalog.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}});return CAT}
 function scopeOf(s){var g=String(s.group||'');if(g.indexOf('خصوصي')>-1)return 'private';if(g.indexOf('مدرسي')>-1)return 'school';return 'private'}
 function loadSkills(s){var ref=String(s.ref||'');if(!ref)return Promise.resolve(null);return loadCat().then(function(cat){return call(DIAG,{action:'teacher_diagnostics',scope:scopeOf(s),studentRef:ref}).then(function(d){var rep=(d.reports&&d.reports[0])||null;if(!rep||!Array.isArray(rep.items)||!rep.items.length)return null;return rankSkills([rep],cat)}).catch(function(){return null})})}
@@ -134,7 +146,7 @@ function aggregateClass(){var c=$('sklClass').value;var list=scoped().filter(fun
  next(0)}
 function skillType(key){var m={listening:'Listening',reading:'Reading',writing:'Writing',vocabulary:'Vocabulary',grammar:'Grammar'};return m[key]||'Listening'}
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){setView(b.getAttribute('data-v'))}});
-document.querySelectorAll('#scopeBar button').forEach(function(b){b.onclick=function(){state.scope=b.getAttribute('data-s');state.picked=null;$('stuDetail').classList.add('hide');clear($('sklList'));$('sklMsg').textContent='اختر صفًا ثم اضغط «احسب».';renderScope();renderClasses();fillSelects();renderStudents();setView(state.view)}});
+document.querySelectorAll('#scopeBar button').forEach(function(b){b.onclick=function(){state.scope=b.getAttribute('data-s');state.picked=null;state.openRef=null;$('stuDetail').classList.add('hide');clear($('sklList'));$('sklMsg').textContent='اختر صفًا ثم اضغط «احسب».';renderScope();renderClasses();fillSelects();renderStudents();setView(state.view)}});
 $('stuClass').onchange=renderStudents;$('stuSearch').oninput=renderStudents;$('sklGo').onclick=aggregateClass;$('reload').onclick=function(){location.reload()};
 (function loadLiveCss(){fetch('teacher-dashboard.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<style>([\s\S]*?)<\/style>/);if(!m)return;var st=document.createElement('style');st.textContent=m[1];document.head.appendChild(st)}).catch(function(){})})();
 if(restore()){boot()}else{gate()}

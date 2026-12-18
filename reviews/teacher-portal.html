@@ -76,13 +76,6 @@
 </div><div id="reportsAnchor"></div>
 <p class="notice">بعد تسجيل Google ستُفتح لوحة المعلم المستقلة، وتعرض الصفوف والتقدم والنجوم والرسوم البيانية.</p>
 </section>
-<section id="ownerChoice" class="panel" hidden aria-label="اختيار بوابة المالك">
-<h2>اختر وجهتك</h2>
-<div class="ownerActions">
-<button type="button" id="ownerTeacherGo">متابعة طلابي</button>
-<button type="button" id="ownerAdminGo">إدارة التطبيق</button>
-</div>
-</section>
 <section id="ownerPanel" class="panel" hidden>
 <button type="button" id="ownerBack" class="ownerReturn">← العودة للاختيار</button>
 <h2>إدارة مدرسة وادي الحواسنة — 2429</h2>
@@ -155,7 +148,7 @@ function showSignIn(){
  document.getElementById('roleChoice').hidden=false;
 }
 
-function hide(){for(const id of ['teacherPanel','ownerPanel','ownerChoice','pendingPanel','schoolRegistrationPanel','schoolManagerPanel'])document.getElementById(id).hidden=true}
+function hide(){for(const id of ['teacherPanel','ownerPanel','pendingPanel','schoolRegistrationPanel','schoolManagerPanel'])document.getElementById(id).hidden=true}
 function value(id,v){document.getElementById(id).textContent=String(v||'—')}
 async function call(action,credential){
  const r=await fetch(API,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json'},body:JSON.stringify({action}),signal:AbortSignal.timeout(12000)});
@@ -228,9 +221,8 @@ document.getElementById('ownerTeacherGo').addEventListener('click',()=>{
  sessionStorage.setItem('MEJ_STAFF_LOGIN_V2',JSON.stringify({token:verifiedOwnerCredential,at:Date.now(),role:'owner'}));
  location.assign('./teacher-dashboard.html');
 });
-document.getElementById('ownerAdminGo').addEventListener('click',openOwnerManagement);
 document.getElementById('ownerBack').addEventListener('click',()=>{
- hide();document.getElementById('ownerChoice').hidden=false;status.textContent='';
+ hide();showSignIn();status.textContent='';
 });
 function loadStaffApplications(credential,id){if(window.MEJNativeStaff?.applications)window.MEJNativeStaff.applications(credential,document.getElementById(id))}
 function rootProgress(role,credential){if(window.MEJTeacherProgress?.load)window.MEJTeacherProgress.load(credential,role)}
